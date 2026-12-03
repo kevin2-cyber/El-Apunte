@@ -5,7 +5,7 @@
     <data>
         <variable
             name="clickHandler"
-            type="com.kimikevin.elapunte.ui.notelist.NoteListFragment" />
+            type="com.kimikevin.elapunte.ui.notelist.NoteListFragment.NoteClickHandler" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout

@@ -16,7 +16,6 @@ import androidx.navigation.Navigation;
 import com.kimikevin.elapunte.R;
 import com.kimikevin.elapunte.databinding.FragmentEditNoteBinding;
 import com.kimikevin.elapunte.model.Note;
-import com.kimikevin.elapunte.ui.EditNoteFragmentArgs;
 import com.kimikevin.elapunte.ui.common.NoteViewModel;
 
 import java.util.UUID;
