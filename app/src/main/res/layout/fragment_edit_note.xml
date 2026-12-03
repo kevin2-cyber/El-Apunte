@@ -8,7 +8,7 @@
             type="com.kimikevin.elapunte.ui.common.NoteViewModel" />
         <variable
             name="handler"
-            type="com.kimikevin.elapunte.ui.editnote.EditNoteFragment" />
+            type="com.kimikevin.elapunte.ui.editnote.EditNoteFragment.SaveClickHandler" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
