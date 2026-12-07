@@ -7,7 +7,6 @@ import android.view.animation.AnimationUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.databinding.DataBindingUtil;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -49,9 +48,8 @@ public class NoteAdapter extends ListAdapter<Note, NoteAdapter.NoteViewHolder> {
     @NonNull
     @Override
     public NoteViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        NoteItemBinding binding = DataBindingUtil.inflate(
+        NoteItemBinding binding = NoteItemBinding.inflate(
                 LayoutInflater.from(parent.getContext()),
-                R.layout.note_item,
                 parent,
                 false
         );
@@ -92,7 +90,9 @@ public class NoteAdapter extends ListAdapter<Note, NoteAdapter.NoteViewHolder> {
         }
 
         void bind(Note note) {
-            binding.setNote(note);
+            binding.tvCardTitle.setText(note.getTitle());
+            binding.tvCardContent.setText(note.getContent());
+            binding.tvTimeStamp.setText(note.getDisplayDate());
 
             // Set a random card color
             int[] colors = context.getResources().getIntArray(R.array.note_accent_colors);

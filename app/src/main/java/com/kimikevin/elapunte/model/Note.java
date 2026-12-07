@@ -3,22 +3,19 @@ package com.kimikevin.elapunte.model;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.databinding.BaseObservable;
-import androidx.databinding.Bindable;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
 
-import com.kimikevin.elapunte.BR;
 import com.kimikevin.elapunte.util.Utils;
 
 import java.util.Objects;
 import java.util.UUID;
 
 @Entity(tableName = "note_table")
-public class Note extends BaseObservable {
+public class Note {
     @PrimaryKey()
     @NonNull
     @ColumnInfo(name = "note_id")
@@ -43,49 +40,40 @@ public class Note extends BaseObservable {
 
 
     @NonNull
-    @Bindable
     public UUID getId() {
         return id;
     }
 
-    public void setId(UUID id) {
+    public void setId(@NonNull UUID id) {
         this.id = id;
-        notifyPropertyChanged(BR.id);
     }
 
-    @Bindable
     public String getTitle() {
         return title;
     }
 
     public void setTitle(String title) {
         this.title = title;
-        notifyPropertyChanged(BR.title);
     }
 
-    @Bindable
     public String getContent() {
         return content;
     }
 
     public void setContent(String content) {
         this.content = content;
-        notifyPropertyChanged(BR.content);
     }
 
-    @Bindable
     public String getFormattedDate() {
         return formattedDate;
     }
 
-    @Bindable
     public String getDisplayDate() {
         return Utils.formatChatTimestamp(timestamp);
     }
 
     public void setFormattedDate(String formattedDate) {
         this.formattedDate = formattedDate;
-        notifyPropertyChanged(BR.formattedDate);
     }
 
     public long getTimestamp() {

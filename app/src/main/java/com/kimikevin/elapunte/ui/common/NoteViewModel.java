@@ -1,5 +1,7 @@
 package com.kimikevin.elapunte.ui.common;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.LiveDataReactiveStreams;
 import androidx.lifecycle.MediatorLiveData;
@@ -12,6 +14,7 @@ import com.kimikevin.elapunte.repository.NoteRepository;
 import com.kimikevin.elapunte.repository.ThemeRepository;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import javax.inject.Inject;
@@ -26,7 +29,6 @@ public class NoteViewModel extends ViewModel {
 
     private final MutableLiveData<String> _searchQuery;
     private final MutableLiveData<Boolean> _isReverseLayout;
-    private final MutableLiveData<Note> _currentNote = new MutableLiveData<>();
     public enum SaveStatus { EMPTY, NO_CHANGES, SUCCESS}
     private final MutableLiveData<SaveStatus> _saveStatus = new MutableLiveData<>();
     private final MediatorLiveData<List<Note>> _filteredNotes = new MediatorLiveData<>();
@@ -77,24 +79,18 @@ public class NoteViewModel extends ViewModel {
         return _isReverseLayout;
     }
 
-    public LiveData<Note> getCurrentNote() {
-        return _currentNote;
-    }
-
-    public void setCurrentNote(Note note) {
-        _currentNote.setValue(note);
-    }
-
     public LiveData<SaveStatus> getSaveStatus() {
         return _saveStatus;
     }
 
-    public void saveNote(String originalTitle, String originalContent, boolean isEdit) {
-        Note note = _currentNote.getValue();
-        if (note == null) return;
-
-        String title = note.getTitle() != null ? note.getTitle().trim() : "";
-        String content = note.getContent() != null ? note.getContent().trim() : "";
+    /**
+     * @param noteId id of the note being edited, or {@code null} when creating a new note.
+     */
+    public void saveNote(@NonNull String rawTitle, @NonNull String rawContent,
+                         @NonNull String originalTitle, @NonNull String originalContent,
+                         @Nullable UUID noteId) {
+        String title = rawTitle.trim();
+        String content = rawContent.trim();
 
         if (title.isEmpty() && content.isEmpty()) {
             _saveStatus.setValue(SaveStatus.EMPTY);
@@ -107,7 +103,9 @@ public class NoteViewModel extends ViewModel {
             return;
         }
 
-        if (isEdit) {
+        Note note = new Note(rawTitle, rawContent);
+        if (noteId != null) {
+            note.setId(noteId);
             repository.updateNote(note);
         } else {
             repository.insertNote(note);
