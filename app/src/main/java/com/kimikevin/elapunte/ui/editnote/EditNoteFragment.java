@@ -74,6 +74,11 @@ public class EditNoteFragment extends Fragment {
             }
         }
 
+        binding.toolbar.setNavigationOnClickListener(v -> {
+            SaveClickHandler handler = new SaveClickHandler();
+            handler.onSubmitButtonClicked(view);
+        });
+
         noteViewModel.getSaveStatus().observe(getViewLifecycleOwner(), status -> {
             if (status == null) return;
 

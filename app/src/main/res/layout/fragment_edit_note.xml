@@ -18,17 +18,21 @@
         android:fitsSystemWindows="true"
         tools:context=".ui.editnote.EditNoteFragment">
 
-        <Button
-            android:id="@+id/save_btn"
-            style="?attr/materialIconButtonStyle"
-            android:layout_width="wrap_content"
+        <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/app_bar_layout"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:onClick="@{handler::onSubmitButtonClicked}"
-            app:icon="@drawable/baseline_arrow_back"
-            app:iconGravity="textStart"
-            app:iconSize="30dp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:background="@android:color/transparent"
+            android:fitsSystemWindows="true"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <com.google.android.material.appbar.MaterialToolbar
+                android:id="@+id/toolbar"
+                android:layout_width="match_parent"
+                android:layout_height="?attr/actionBarSize"
+                app:navigationIcon="@drawable/baseline_arrow_back"/>
+
+        </com.google.android.material.appbar.AppBarLayout>
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/title_input_layout"
@@ -39,7 +43,7 @@
             android:hint="@string/title_hint"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/save_btn">
+            app:layout_constraintTop_toBottomOf="@id/app_bar_layout">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_title"
