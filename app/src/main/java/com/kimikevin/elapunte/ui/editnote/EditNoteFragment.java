@@ -1,21 +1,21 @@
 package com.kimikevin.elapunte.ui.editnote;
 
 import android.os.Bundle;
+import android.text.Editable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 
 import com.kimikevin.elapunte.R;
 import com.kimikevin.elapunte.databinding.FragmentEditNoteBinding;
-import com.kimikevin.elapunte.model.Note;
 import com.kimikevin.elapunte.ui.common.NoteViewModel;
 
 import java.util.UUID;
@@ -50,8 +50,7 @@ public class EditNoteFragment extends Fragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        binding = DataBindingUtil.inflate(inflater, R.layout.fragment_edit_note, container, false);
-        binding.setHandler(new SaveClickHandler());
+        binding = FragmentEditNoteBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
 
@@ -60,19 +59,13 @@ public class EditNoteFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         noteViewModel = new ViewModelProvider(requireActivity()).get(NoteViewModel.class);
 
-        binding.setVm(noteViewModel);
-
-        binding.setLifecycleOwner(getViewLifecycleOwner());
-
+        // Only pre-fill on first creation; EditTexts restore their own text after config changes.
         if (savedInstanceState == null) {
-            if (noteId != null) {
-                Note note = new Note(originalTitle, originalContent);
-                note.setId(noteId);
-                noteViewModel.setCurrentNote(note);
-            } else {
-                noteViewModel.setCurrentNote(new Note());
-            }
+            binding.etTitle.setText(originalTitle);
+            binding.etContent.setText(originalContent);
         }
+
+        binding.toolbar.setNavigationOnClickListener(v -> saveNote());
 
         noteViewModel.getSaveStatus().observe(getViewLifecycleOwner(), status -> {
             if (status == null) return;
@@ -87,15 +80,25 @@ public class EditNoteFragment extends Fragment {
         });
     }
 
+    private void saveNote() {
+        noteViewModel.saveNote(
+                textOf(binding.etTitle),
+                textOf(binding.etContent),
+                originalTitle,
+                originalContent,
+                noteId
+        );
+    }
+
+    @NonNull
+    private static String textOf(@NonNull EditText editText) {
+        Editable text = editText.getText();
+        return text != null ? text.toString() : "";
+    }
+
     @Override
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
-    }
-
-    public class SaveClickHandler {
-        public void onSubmitButtonClicked(View view) {
-         noteViewModel.saveNote(originalTitle, originalContent, noteId != null);
-        }
     }
 }

@@ -10,14 +10,12 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.kimikevin.elapunte.R;
 import com.kimikevin.elapunte.databinding.FragmentNoteListBinding;
 import com.kimikevin.elapunte.model.Note;
 import com.kimikevin.elapunte.ui.common.ThemeBottomSheet;
@@ -42,9 +40,7 @@ public class NoteListFragment extends Fragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        binding = DataBindingUtil.inflate(inflater, R.layout.fragment_note_list, container, false);
-        binding.setClickHandler(new NoteClickHandler());
-        binding.setLifecycleOwner(getViewLifecycleOwner());
+        binding = FragmentNoteListBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
 
@@ -76,6 +72,12 @@ public class NoteListFragment extends Fragment {
             ThemeBottomSheet themeBottomSheet = new ThemeBottomSheet();
             themeBottomSheet.show(getParentFragmentManager(), BOTTOM_SHEET_TAG);
         });
+
+        binding.ivFilter.setOnClickListener(v -> noteViewModel.toggleLayoutOrder());
+
+        binding.floatingActionButton.setOnClickListener(v ->
+                Navigation.findNavController(v).navigate(
+                        NoteListFragmentDirections.actionNoteListFragmentToEditNoteFragment()));
 
         setupSearchView();
         initRecyclerView();
@@ -127,17 +129,5 @@ public class NoteListFragment extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
-    }
-
-    public class NoteClickHandler {
-        public void onFabClick(View view) {
-            NoteListFragmentDirections.ActionNoteListFragmentToEditNoteFragment action =
-                    NoteListFragmentDirections.actionNoteListFragmentToEditNoteFragment();
-            Navigation.findNavController(view).navigate(action);
-        }
-
-        public void onFilterClick(View view) {
-           noteViewModel.toggleLayoutOrder();
-        }
     }
 }
