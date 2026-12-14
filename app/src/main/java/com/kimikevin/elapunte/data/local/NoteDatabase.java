@@ -9,7 +9,7 @@ import com.kimikevin.elapunte.data.local.dao.NoteDao;
 import com.kimikevin.elapunte.model.Note;
 import com.kimikevin.elapunte.util.UUIDConverters;
 
-@Database(entities = {Note.class}, version = 1)
+@Database(entities = {Note.class}, version = 2)
 @TypeConverters({UUIDConverters.class})
 public abstract class NoteDatabase extends RoomDatabase {
     public abstract NoteDao getNoteDao();

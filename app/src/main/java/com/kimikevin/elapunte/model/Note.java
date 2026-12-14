@@ -9,6 +9,7 @@ import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
 
+import com.fasterxml.uuid.Generators;
 import com.kimikevin.elapunte.util.Utils;
 
 import java.util.Objects;
@@ -19,7 +20,8 @@ public class Note {
     @PrimaryKey()
     @NonNull
     @ColumnInfo(name = "note_id")
-    private UUID id = UUID.randomUUID();
+    private UUID id = Generators.timeBasedEpochGenerator().generate();
+
     @ColumnInfo(name = "title")
     private String title;
     @ColumnInfo(name = "content")
