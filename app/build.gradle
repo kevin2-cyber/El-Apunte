@@ -60,6 +60,7 @@ dependencies {
     implementation libs.activity
     implementation libs.constraintlayout
     implementation libs.timber
+    implementation libs.java.uuid.generator
 
     // navigation
     implementation libs.navigation.fragment

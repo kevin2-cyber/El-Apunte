@@ -7,6 +7,7 @@ import android.view.animation.AnimationUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -98,7 +99,7 @@ public class NoteAdapter extends ListAdapter<Note, NoteAdapter.NoteViewHolder> {
             int[] colors = context.getResources().getIntArray(R.array.note_accent_colors);
             // Deterministic: the same note always gets the same color, stable on scroll
             int colorIndex = Math.abs(note.getId().hashCode()) % colors.length;
-            binding.card.setCardBackgroundColor(colors[colorIndex]);
+            binding.card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.white));
 
             // Add animation
             binding.card.startAnimation(

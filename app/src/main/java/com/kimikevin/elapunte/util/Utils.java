@@ -35,13 +35,13 @@ public final class Utils {
         LocalDate today = LocalDate.now(zone);
 
         if (messageDate.equals(today)) {
-            return TIME_OF_DAY.format(when);
+            return "Today " + TIME_OF_DAY.format(when);
         }
         if (messageDate.equals(today.minusDays(1))) {
-            return "Yesterday";
+            return "Yesterday " + TIME_OF_DAY.format(when);
         }
         if (messageDate.isAfter(today.minusDays(7))) {
-            return DAY_OF_WEEK.format(messageDate);
+            return DAY_OF_WEEK.format(messageDate) + " " + TIME_OF_DAY.format(when);
         }
         return SHORT_DATE.format(messageDate);
     }

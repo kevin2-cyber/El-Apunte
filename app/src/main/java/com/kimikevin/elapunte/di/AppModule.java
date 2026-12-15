@@ -7,6 +7,7 @@ import androidx.datastore.rxjava3.RxDataStore;
 import androidx.datastore.preferences.rxjava3.RxPreferenceDataStoreBuilder;
 import androidx.room.Room;
 
+import com.kimikevin.elapunte.data.local.Migrations;
 import com.kimikevin.elapunte.data.local.NoteDatabase;
 import com.kimikevin.elapunte.data.local.dao.NoteDao;
 import static com.kimikevin.elapunte.util.Utils.PREF_KEY;
@@ -27,7 +28,7 @@ public class AppModule {
     @Singleton
     public NoteDatabase provideNoteDatabase(@ApplicationContext Context context) {
         return Room.databaseBuilder(context, NoteDatabase.class, "note_database")
-                .fallbackToDestructiveMigration(true)
+                .addMigrations(Migrations.MIGRATION_1_2)
                 .build();
     }
 
