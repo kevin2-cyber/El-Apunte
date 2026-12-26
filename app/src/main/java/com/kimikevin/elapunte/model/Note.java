@@ -24,17 +24,29 @@ public class Note {
 
     @ColumnInfo(name = "title")
     private String title;
+
     @ColumnInfo(name = "content")
     private String content;
-    @ColumnInfo(name = "formatted_date")
-    private String formattedDate;
-    @ColumnInfo(name = "timestamp")
-    private long timestamp;
+
+    /** Epoch millis when the note was first created. Never changes. */
+    @ColumnInfo(name = "created_at")
+    private long createdAt;
+
+    /** Epoch millis of the last change (edit or delete). Used for ordering and, later, sync. */
+    @ColumnInfo(name = "updated_at")
+    private long updatedAt;
+
+    /** Epoch millis when the note was soft-deleted, or {@code null} if the note is active. */
+    @Nullable
+    @ColumnInfo(name = "deleted_at")
+    private Long deletedAt;
 
     public Note(String title, String content) {
         this.title = title;
         this.content = content;
-        this.timestamp = System.currentTimeMillis();
+        long now = System.currentTimeMillis();
+        this.createdAt = now;
+        this.updatedAt = now;
     }
 
     @Ignore
@@ -66,24 +78,37 @@ public class Note {
         this.content = content;
     }
 
-    public String getFormattedDate() {
-        return formattedDate;
+    public long getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(long createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public long getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(long updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    @Nullable
+    public Long getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(@Nullable Long deletedAt) {
+        this.deletedAt = deletedAt;
+    }
+
+    public boolean isDeleted() {
+        return deletedAt != null;
     }
 
     public String getDisplayDate() {
-        return Utils.formatChatTimestamp(timestamp);
-    }
-
-    public void setFormattedDate(String formattedDate) {
-        this.formattedDate = formattedDate;
-    }
-
-    public long getTimestamp() {
-        return timestamp;
-    }
-
-    public void setTimestamp(long timestamp) {
-        this.timestamp = timestamp;
+        return Utils.formatChatTimestamp(updatedAt);
     }
 
     @NonNull
@@ -93,24 +118,27 @@ public class Note {
                 "id=" + id +
                 ", title='" + title + '\'' +
                 ", content='" + content + '\'' +
-                ", formattedDate=" + formattedDate +
+                ", createdAt=" + createdAt +
+                ", updatedAt=" + updatedAt +
+                ", deletedAt=" + deletedAt +
                 '}';
     }
 
     @Override
     public boolean equals(@Nullable Object obj) {
-     if (this == obj) return true;
-     if (obj == null || getClass() != obj.getClass()) return false;
-     Note note = (Note) obj;
-     return Objects.equals(id, note.id)
-             && title.equals(note.title)
-             && content.equals(note.content)
-             && Objects.equals(formattedDate, note.formattedDate)
-             && timestamp == note.timestamp;
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        Note note = (Note) obj;
+        return createdAt == note.createdAt
+                && updatedAt == note.updatedAt
+                && Objects.equals(id, note.id)
+                && Objects.equals(title, note.title)
+                && Objects.equals(content, note.content)
+                && Objects.equals(deletedAt, note.deletedAt);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id,title,content,formattedDate,timestamp);
+        return Objects.hash(id, title, content, createdAt, updatedAt, deletedAt);
     }
 }

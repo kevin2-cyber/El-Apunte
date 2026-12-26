@@ -4,7 +4,6 @@ import androidx.lifecycle.LiveData;
 
 import com.kimikevin.elapunte.data.local.dao.NoteDao;
 import com.kimikevin.elapunte.model.Note;
-import com.kimikevin.elapunte.util.Utils;
 
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -29,28 +28,29 @@ public class NoteRepository {
 
     public void insertNote(Note note) {
         executor.execute(() -> {
-            long timestamp = System.currentTimeMillis();
-            note.setTimestamp(timestamp);
-            note.setFormattedDate(Utils.formatChatTimestamp(timestamp));
-            Timber.tag("NoteRepository").d("Inserting note: %s at %s", note, timestamp);
+            long now = System.currentTimeMillis();
+            note.setCreatedAt(now);
+            note.setUpdatedAt(now);
+            note.setDeletedAt(null);
+            Timber.tag("NoteRepository").d("Inserting note: %s", note);
             noteDao.insert(note);
         });
     }
 
     public void updateNote(Note note) {
         executor.execute(() -> {
-            long timestamp = System.currentTimeMillis();
-            note.setTimestamp(timestamp);
-            note.setFormattedDate(Utils.formatChatTimestamp(timestamp));
-            Timber.tag("NoteRepository").d("Updating note: %s at %s", note, timestamp);
-            noteDao.update(note);
+            long now = System.currentTimeMillis();
+            Timber.tag("NoteRepository").d("Updating note %s at %s", note.getId(), now);
+            noteDao.updateContent(note.getId(), note.getTitle(), note.getContent(), now);
         });
     }
 
+    /** Soft delete: the note is hidden from the list but kept in the database. */
     public void deleteNote(Note note) {
         executor.execute(() -> {
-            Timber.tag("NoteRepository").d("Deleting note: %s at %s", note, System.currentTimeMillis());
-            noteDao.delete(note);
+            long now = System.currentTimeMillis();
+            Timber.tag("NoteRepository").d("Soft-deleting note %s at %s", note.getId(), now);
+            noteDao.softDelete(note.getId(), now);
         });
     }
 }
