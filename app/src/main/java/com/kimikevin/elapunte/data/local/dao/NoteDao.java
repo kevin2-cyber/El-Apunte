@@ -2,27 +2,32 @@ package com.kimikevin.elapunte.data.local.dao;
 
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
-import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
-import androidx.room.Update;
 
 import com.kimikevin.elapunte.model.Note;
 
 import java.util.List;
+import java.util.UUID;
 
 @Dao
 public interface NoteDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insert(Note note);
 
-    @Update
-    void update(Note note);
+    /** Updates only the editable fields, so created_at and deleted_at are never overwritten. */
+    @Query("UPDATE note_table SET title = :title, content = :content, updated_at = :updatedAt " +
+            "WHERE note_id = :id")
+    void updateContent(UUID id, String title, String content, long updatedAt);
 
-    @Delete
-    void delete(Note note);
+    @Query("UPDATE note_table SET deleted_at = :deletedAt, updated_at = :deletedAt WHERE note_id = :id")
+    void softDelete(UUID id, long deletedAt);
 
-    @Query("SELECT * FROM note_table ORDER BY timestamp DESC")
+    /** Permanently removes notes that were soft-deleted before {@code cutoff} (epoch millis). */
+    @Query("DELETE FROM note_table WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff")
+    int purgeDeletedBefore(long cutoff);
+
+    @Query("SELECT * FROM note_table WHERE deleted_at IS NULL ORDER BY updated_at DESC")
     LiveData<List<Note>> getAllNotes();
 }
