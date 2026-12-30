@@ -14,7 +14,6 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
@@ -24,6 +23,7 @@ import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.google.android.material.search.SearchView;
 import com.kimikevin.elapunte.R;
 import com.kimikevin.elapunte.databinding.FragmentHomeBinding;
 import com.kimikevin.elapunte.model.Note;
@@ -40,6 +40,7 @@ public class HomeFragment extends Fragment {
     private FragmentHomeBinding binding;
     private NoteViewModel noteViewModel;
     private NoteAdapter noteAdapter;
+    private NoteAdapter searchAdapter;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -58,13 +59,21 @@ public class HomeFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         setupUI();
         setupViewModel();
-        setupBackHandling();
     }
 
     private void setupViewModel() {
         noteViewModel = new ViewModelProvider(requireActivity()).get(NoteViewModel.class);
+
+        // The view model outlives this view, so put a kept query back on the bar
+        String savedQuery = noteViewModel.getCurrentSearchQuery();
+        if (!savedQuery.isEmpty()) {
+            binding.searchViewNotes.setText(savedQuery);
+            binding.searchBarNotes.setText(savedQuery);
+        }
         noteViewModel.getFilteredNotes().observe(getViewLifecycleOwner(), notes -> {
             noteAdapter.submitList(new ArrayList<>(notes));
+            String query = binding.searchViewNotes.getText().toString();
+            searchAdapter.submitList(query.isEmpty() ? new ArrayList<>() : new ArrayList<>(notes));
             binding.emptyState.setVisibility(notes.isEmpty() ? View.VISIBLE : View.GONE);
         });
 
@@ -134,36 +143,25 @@ public class HomeFragment extends Fragment {
             }
         });
 
+        // Keyboard search key: close the search screen, the bar keeps the query
         searchInput.setOnEditorActionListener((v, actionId, event) -> {
-            binding.searchViewNotes.getText();
-            String query = binding.searchViewNotes.getText().toString();
-            binding.searchBarNotes.setText(query);
             binding.searchViewNotes.hide();
-            noteViewModel.setSearchQuery(query);
             return true;
         });
-    }
 
-    private void setupBackHandling(){
-        requireActivity().getOnBackPressedDispatcher().addCallback(
-                getViewLifecycleOwner(),
-                new OnBackPressedCallback(true) {
-                    @Override
-                    public void handleOnBackPressed() {
-                        if (binding.searchViewNotes.isShowing()) {
-                            binding.searchViewNotes.hide();
-                        } else {
-                            setEnabled(false);
-                            requireActivity().getOnBackPressedDispatcher().onBackPressed();
-                        }
-                    }
-                }
-        );
+        // Whenever the search screen closes (back, arrow or search key),
+        // show the active query on the bar so a filtered list never looks empty
+        binding.searchViewNotes.addTransitionListener((searchView, previousState, newState) -> {
+            if (newState == SearchView.TransitionState.HIDDEN) {
+                binding.searchBarNotes.setText(searchView.getText());
+            }
+        });
     }
 
     private void initRecyclerView() {
         noteAdapter = new NoteAdapter(requireContext());
-        noteAdapter.setListener(new NoteAdapter.OnItemClickListener() {
+        searchAdapter = new NoteAdapter(requireContext());
+        NoteAdapter.OnItemClickListener listener = new NoteAdapter.OnItemClickListener() {
             @Override
             public void onNoteClick(Note note) {
                 HomeFragmentDirections.ActionNoteListFragmentToEditNoteFragment action =
@@ -179,12 +177,17 @@ public class HomeFragment extends Fragment {
                 noteViewModel.deleteNote(note);
                 Toast.makeText(requireContext(), "Note deleted", Toast.LENGTH_SHORT).show();
             }
-        });
+        };
+        noteAdapter.setListener(listener);
+        searchAdapter.setListener(listener);
 
         LinearLayoutManager layoutManager = new LinearLayoutManager(requireContext());
         binding.rvNotes.setLayoutManager(layoutManager);
         binding.rvNotes.setItemAnimator(new DefaultItemAnimator());
         binding.rvNotes.setAdapter(noteAdapter);
+
+        binding.rvSearchResults.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.rvSearchResults.setAdapter(searchAdapter);
     }
 
     @Override
