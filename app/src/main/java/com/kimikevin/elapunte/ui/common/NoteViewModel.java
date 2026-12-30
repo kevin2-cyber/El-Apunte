@@ -66,6 +66,11 @@ public class NoteViewModel extends ViewModel {
         _searchQuery.setValue(query);
     }
 
+    public String getCurrentSearchQuery() {
+        String query = _searchQuery.getValue();
+        return query == null ? "" : query;
+    }
+
     public LiveData<List<Note>> getFilteredNotes() {
         return _filteredNotes;
     }

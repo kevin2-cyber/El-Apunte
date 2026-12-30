@@ -23,6 +23,9 @@
     <string name="delete_note_message">Are you sure want to delete this note?</string>
     <string name="yes">Yes</string>
     <string name="no">No</string>
+    <string name="trash_is_empty">Trash is Empty</string>
+    <string name="trash_subtitle">Notes you delete stay here for 30 days\nbefore they\'re removed for good</string>
+    <string name="theme">Theme</string>
 
     <string name="tagline">Your notes, everywhere</string>
 

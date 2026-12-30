@@ -95,11 +95,7 @@ public class NoteAdapter extends ListAdapter<Note, NoteAdapter.NoteViewHolder> {
             binding.tvCardContent.setText(note.getContent());
             binding.tvTimeStamp.setText(note.getDisplayDate());
 
-            // Set a random card color
-            int[] colors = context.getResources().getIntArray(R.array.note_accent_colors);
-            // Deterministic: the same note always gets the same color, stable on scroll
-            int colorIndex = Math.abs(note.getId().hashCode()) % colors.length;
-            binding.card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.white));
+            binding.card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_background));
 
             // Add animation
             binding.card.startAnimation(

@@ -75,7 +75,7 @@ app/src/main/
     │   ├── note_item.xml               # RecyclerView row
     │   └── theme_bottom_sheet_layout.xml
     ├── navigation/
-    │   └── nav_graph.xml          # startDestination: noteListFragment
+    │   └── nav_graph.xml          # startDestination: homeFragment
     └── values/ …                  # Strings, colors, themes, dark mode
 ```
 
@@ -168,10 +168,10 @@ Starting at version **1** with a clean schema. `fallbackToDestructiveMigration()
 ## Navigation
 
 ```
-noteListFragment  ──(FAB / tap note)──▶  editNoteFragment
+homeFragment  ──(FAB / tap note)──▶  editNoteFragment
 ```
 
-`startDestination` is `noteListFragment`. No login or registration screens.
+`startDestination` is `homeFragment`. No login or registration screens.
 
 ---
 

@@ -1,4 +1,4 @@
-package com.kimikevin.elapunte.ui.main;
+package com.kimikevin.elapunte;
 
 import android.graphics.Color;
 import android.os.Bundle;
