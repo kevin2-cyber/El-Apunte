@@ -3,12 +3,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_graph"
-    app:startDestination="@id/noteListFragment">
+    app:startDestination="@id/homeFragment">
 
     <fragment
-        android:id="@+id/noteListFragment"
-        android:name="com.kimikevin.elapunte.ui.notelist.NoteListFragment"
-        tools:layout="@layout/fragment_note_list">
+        android:id="@+id/homeFragment"
+        android:name="com.kimikevin.elapunte.ui.home.HomeFragment"
+        tools:layout="@layout/fragment_home">
         <action
             android:id="@+id/action_noteListFragment_to_editNoteFragment"
             app:destination="@id/editNoteFragment" />

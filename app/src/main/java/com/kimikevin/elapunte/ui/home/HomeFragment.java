@@ -1,4 +1,4 @@
-package com.kimikevin.elapunte.ui.notelist;
+package com.kimikevin.elapunte.ui.home;
 
 import static com.kimikevin.elapunte.util.Utils.BOTTOM_SHEET_TAG;
 
@@ -16,7 +16,7 @@ import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.kimikevin.elapunte.databinding.FragmentNoteListBinding;
+import com.kimikevin.elapunte.databinding.FragmentHomeBinding;
 import com.kimikevin.elapunte.model.Note;
 import com.kimikevin.elapunte.ui.common.ThemeBottomSheet;
 import com.kimikevin.elapunte.ui.common.NoteAdapter;
@@ -27,8 +27,8 @@ import java.util.ArrayList;
 import dagger.hilt.android.AndroidEntryPoint;
 
 @AndroidEntryPoint
-public class NoteListFragment extends Fragment {
-    private FragmentNoteListBinding binding;
+public class HomeFragment extends Fragment {
+    private FragmentHomeBinding binding;
     private NoteViewModel noteViewModel;
     private NoteAdapter noteAdapter;
 
@@ -40,7 +40,7 @@ public class NoteListFragment extends Fragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        binding = FragmentNoteListBinding.inflate(inflater, container, false);
+        binding = FragmentHomeBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
 
