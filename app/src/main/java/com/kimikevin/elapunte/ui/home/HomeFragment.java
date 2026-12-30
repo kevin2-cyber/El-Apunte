@@ -106,22 +106,6 @@ public class HomeFragment extends Fragment {
         initRecyclerView();
     }
 
-//    private void setupSearchView() {
-//        binding.searchView.clearFocus();
-//        binding.searchView.setOnQueryTextListener(new androidx.appcompat.widget.SearchView.OnQueryTextListener() {
-//            @Override
-//            public boolean onQueryTextSubmit(String query) {
-//                return false;
-//            }
-//
-//            @Override
-//            public boolean onQueryTextChange(String newText) {
-//                noteViewModel.setSearchQuery(newText);
-//                return true;
-//            }
-//        });
-//    }
-
     private void setupSearch() {
         binding.searchViewNotes.setupWithSearchBar(binding.searchBarNotes);
 
