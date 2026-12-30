@@ -3,12 +3,18 @@ package com.kimikevin.elapunte.ui.home;
 import static com.kimikevin.elapunte.util.Utils.BOTTOM_SHEET_TAG;
 
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
@@ -52,6 +58,7 @@ public class HomeFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         setupUI();
         setupViewModel();
+        setupBackHandling();
     }
 
     private void setupViewModel() {
@@ -84,26 +91,74 @@ public class HomeFragment extends Fragment {
 
         binding.floatingActionButton.setOnClickListener(v ->
                 Navigation.findNavController(v).navigate(
-                        NoteListFragmentDirections.actionNoteListFragmentToEditNoteFragment()));
+                        HomeFragmentDirections.actionNoteListFragmentToEditNoteFragment()));
 
-        setupSearchView();
+        setupSearch();
         initRecyclerView();
     }
 
-    private void setupSearchView() {
-        binding.searchView.clearFocus();
-        binding.searchView.setOnQueryTextListener(new androidx.appcompat.widget.SearchView.OnQueryTextListener() {
+//    private void setupSearchView() {
+//        binding.searchView.clearFocus();
+//        binding.searchView.setOnQueryTextListener(new androidx.appcompat.widget.SearchView.OnQueryTextListener() {
+//            @Override
+//            public boolean onQueryTextSubmit(String query) {
+//                return false;
+//            }
+//
+//            @Override
+//            public boolean onQueryTextChange(String newText) {
+//                noteViewModel.setSearchQuery(newText);
+//                return true;
+//            }
+//        });
+//    }
+
+    private void setupSearch() {
+        binding.searchViewNotes.setupWithSearchBar(binding.searchBarNotes);
+
+        EditText searchInput = binding.searchViewNotes.getEditText();
+        searchInput.addTextChangedListener(new TextWatcher() {
             @Override
-            public boolean onQueryTextSubmit(String query) {
-                return false;
+            public void afterTextChanged(Editable s) {
+
             }
 
             @Override
-            public boolean onQueryTextChange(String newText) {
-                noteViewModel.setSearchQuery(newText);
-                return true;
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                noteViewModel.setSearchQuery(s.toString());
             }
         });
+
+        searchInput.setOnEditorActionListener((v, actionId, event) -> {
+            binding.searchViewNotes.getText();
+            String query = binding.searchViewNotes.getText().toString();
+            binding.searchBarNotes.setText(query);
+            binding.searchViewNotes.hide();
+            noteViewModel.setSearchQuery(query);
+            return true;
+        });
+    }
+
+    private void setupBackHandling(){
+        requireActivity().getOnBackPressedDispatcher().addCallback(
+                getViewLifecycleOwner(),
+                new OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        if (binding.searchViewNotes.isShowing()) {
+                            binding.searchViewNotes.hide();
+                        } else {
+                            setEnabled(false);
+                            requireActivity().getOnBackPressedDispatcher().onBackPressed();
+                        }
+                    }
+                }
+        );
     }
 
     private void initRecyclerView() {
@@ -111,8 +166,8 @@ public class HomeFragment extends Fragment {
         noteAdapter.setListener(new NoteAdapter.OnItemClickListener() {
             @Override
             public void onNoteClick(Note note) {
-                NoteListFragmentDirections.ActionNoteListFragmentToEditNoteFragment action =
-                        NoteListFragmentDirections.actionNoteListFragmentToEditNoteFragment();
+                HomeFragmentDirections.ActionNoteListFragmentToEditNoteFragment action =
+                        HomeFragmentDirections.actionNoteListFragmentToEditNoteFragment();
                 action.setNoteId(note.getId().toString());
                 action.setNoteTitle(note.getTitle());
                 action.setNoteContent(note.getContent());
