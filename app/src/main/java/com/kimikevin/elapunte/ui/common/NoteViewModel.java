@@ -163,6 +163,11 @@ public class NoteViewModel extends ViewModel {
       repository.deleteNote(note);
     }
 
+    /** Moves one note to the trash from the editor. */
+    public void moveNoteToTrash(@NonNull UUID noteId) {
+        repository.deleteNotes(Collections.singletonList(noteId));
+    }
+
     // ---- Multi-select ----
 
     public LiveData<Set<UUID>> getSelectedIds() {

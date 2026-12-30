@@ -334,6 +334,7 @@ public class HomeFragment extends Fragment {
                 action.setNoteId(note.getId().toString());
                 action.setNoteTitle(note.getTitle());
                 action.setNoteContent(note.getContent());
+                action.setNoteUpdatedAt(note.getUpdatedAt());
                 Navigation.findNavController(requireView()).navigate(action);
             }
 

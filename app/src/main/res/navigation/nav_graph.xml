@@ -33,6 +33,10 @@
             app:argType="string"
             app:nullable="true"
             android:defaultValue="@null" />
+        <argument
+            android:name="noteUpdatedAt"
+            app:argType="long"
+            android:defaultValue="0L" />
     </fragment>
 
 </navigation>
