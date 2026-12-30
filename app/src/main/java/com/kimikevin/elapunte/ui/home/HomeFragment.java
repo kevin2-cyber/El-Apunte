@@ -4,18 +4,21 @@ import static com.kimikevin.elapunte.util.Utils.BOTTOM_SHEET_TAG;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.kimikevin.elapunte.R;
 import com.kimikevin.elapunte.databinding.FragmentHomeBinding;
 import com.kimikevin.elapunte.model.Note;
 import com.kimikevin.elapunte.ui.common.ThemeBottomSheet;
@@ -68,12 +71,16 @@ public class HomeFragment extends Fragment {
     }
 
     private void setupUI() {
-        binding.themeSwitch.setOnClickListener(view -> {
-            ThemeBottomSheet themeBottomSheet = new ThemeBottomSheet();
-            themeBottomSheet.show(getParentFragmentManager(), BOTTOM_SHEET_TAG);
+        binding.toolbarNotes.setOnMenuItemClickListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.action_filter) {
+                noteViewModel.toggleLayoutOrder();
+            } else if (id == R.id.action_theme) {
+                ThemeBottomSheet themeBottomSheet = new ThemeBottomSheet();
+                themeBottomSheet.show(getParentFragmentManager(), BOTTOM_SHEET_TAG);
+            }
+            return false;
         });
-
-        binding.ivFilter.setOnClickListener(v -> noteViewModel.toggleLayoutOrder());
 
         binding.floatingActionButton.setOnClickListener(v ->
                 Navigation.findNavController(v).navigate(
