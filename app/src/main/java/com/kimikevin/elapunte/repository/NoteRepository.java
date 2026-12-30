@@ -6,6 +6,7 @@ import com.kimikevin.elapunte.data.local.dao.NoteDao;
 import com.kimikevin.elapunte.model.Note;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -51,6 +52,29 @@ public class NoteRepository {
             long now = System.currentTimeMillis();
             Timber.tag("NoteRepository").d("Soft-deleting note %s at %s", note.getId(), now);
             noteDao.softDelete(note.getId(), now);
+        });
+    }
+
+    /**
+     * Soft-deletes the given notes in one write.
+     *
+     * @return the deleted_at time given to them, needed to undo this batch.
+     */
+    public long deleteNotes(List<UUID> ids) {
+        long now = System.currentTimeMillis();
+        executor.execute(() -> {
+            Timber.tag("NoteRepository").d("Soft-deleting %d notes at %s", ids.size(), now);
+            noteDao.softDeleteAll(ids, now);
+        });
+        return now;
+    }
+
+    /** Undoes {@link #deleteNotes(List)} for the batch trashed at {@code deletedAt}. */
+    public void restoreNotes(List<UUID> ids, long deletedAt) {
+        executor.execute(() -> {
+            long now = System.currentTimeMillis();
+            Timber.tag("NoteRepository").d("Restoring %d notes at %s", ids.size(), now);
+            noteDao.restoreAll(ids, deletedAt, now);
         });
     }
 }

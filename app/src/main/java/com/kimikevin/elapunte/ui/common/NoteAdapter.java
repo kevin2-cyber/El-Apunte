@@ -5,30 +5,38 @@ import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.AnimationUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.kimikevin.elapunte.R;
 import com.kimikevin.elapunte.databinding.NoteItemBinding;
 import com.kimikevin.elapunte.model.Note;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 public class NoteAdapter extends ListAdapter<Note, NoteAdapter.NoteViewHolder> {
-    /** Rebind payload: only the highlighted search text changed, so skip the full bind and its animation. */
+    /** Rebind payloads: only the highlighted search text or the selection look changed,
+     *  so skip the full bind and its animation. */
     private static final Object PAYLOAD_HIGHLIGHT = new Object();
+    private static final Object PAYLOAD_SELECTION = new Object();
 
     private final Context context;
     private OnItemClickListener listener;
     private String highlightQuery = "";
+    private Set<UUID> selectedIds = Collections.emptySet();
+    private boolean selectionEnabled = true;
 
     // Step 1: Implement DiffUtil properly
     private static final DiffUtil.ItemCallback<Note> DIFF_CALLBACK =
@@ -74,8 +82,12 @@ public class NoteAdapter extends ListAdapter<Note, NoteAdapter.NoteViewHolder> {
 
     @Override
     public void onBindViewHolder(@NonNull NoteViewHolder holder, int position, @NonNull List<Object> payloads) {
-        if (payloads.contains(PAYLOAD_HIGHLIGHT)) {
-            holder.bindText(getItem(position));
+        boolean highlight = payloads.contains(PAYLOAD_HIGHLIGHT);
+        boolean selection = payloads.contains(PAYLOAD_SELECTION);
+        if (highlight || selection) {
+            Note note = getItem(position);
+            if (highlight) holder.bindText(note);
+            if (selection) holder.bindSelection(note);
         } else {
             super.onBindViewHolder(holder, position, payloads);
         }
@@ -92,6 +104,18 @@ public class NoteAdapter extends ListAdapter<Note, NoteAdapter.NoteViewHolder> {
         notifyItemRangeChanged(0, getItemCount(), PAYLOAD_HIGHLIGHT);
     }
 
+    /** Whether a long press may start selection mode (off for the search results list). */
+    public void setSelectionEnabled(boolean enabled) {
+        this.selectionEnabled = enabled;
+    }
+
+    /** Shows which notes are selected. An empty set means selection mode is off. */
+    public void setSelectedIds(@NonNull Set<UUID> ids) {
+        if (ids.equals(selectedIds)) return;
+        selectedIds = ids;
+        notifyItemRangeChanged(0, getItemCount(), PAYLOAD_SELECTION);
+    }
+
     public class NoteViewHolder extends RecyclerView.ViewHolder {
         private final NoteItemBinding binding;
 
@@ -106,11 +130,13 @@ public class NoteAdapter extends ListAdapter<Note, NoteAdapter.NoteViewHolder> {
                 }
             });
 
+            // Long press starts selection mode with this note selected
             binding.getRoot().setOnLongClickListener(v -> {
                 int position = getBindingAdapterPosition();
-                if (position != RecyclerView.NO_POSITION && listener != null) {
-                    showDeleteConfirmationDialog(getItem(position));
+                if (!selectionEnabled || position == RecyclerView.NO_POSITION || listener == null) {
+                    return false;
                 }
+                listener.onNoteLongClick(getItem(position));
                 return true;
             });
         }
@@ -119,7 +145,7 @@ public class NoteAdapter extends ListAdapter<Note, NoteAdapter.NoteViewHolder> {
             bindText(note);
             binding.tvTimeStamp.setText(note.getDisplayDate());
 
-            binding.card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_background));
+            bindSelection(note);
 
             // Add animation
             binding.card.startAnimation(
@@ -148,23 +174,34 @@ public class NoteAdapter extends ListAdapter<Note, NoteAdapter.NoteViewHolder> {
             return spannable == null ? text : spannable;
         }
 
-        private void showDeleteConfirmationDialog(Note note) {
-            new MaterialAlertDialogBuilder(context, R.style.ThemeOverlay_App_MaterialAlertDialog)
-                    .setTitle(R.string.delete_note_title)
-                    .setMessage(R.string.delete_note_message)
-                    .setPositiveButton(R.string.yes, (dialog, which) -> {
-                        if (listener != null) {
-                            listener.onNoteDelete(note);
-                        }
-                    })
-                    .setNegativeButton(R.string.no, (dialog, which) -> dialog.dismiss())
-                    .create()
-                    .show();
+        /** Selection look from the Figma note card: circle in selection mode, check plus tinted card when selected. */
+        void bindSelection(Note note) {
+            boolean selectionMode = !selectedIds.isEmpty();
+            boolean selected = selectedIds.contains(note.getId());
+            float density = context.getResources().getDisplayMetrics().density;
+
+            binding.ivSelect.setVisibility(selectionMode ? View.VISIBLE : View.GONE);
+            binding.ivSelect.setImageResource(selected ? R.drawable.ic_check_circle : R.drawable.ic_circle_outline);
+
+            if (selected) {
+                binding.card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_primaryContainer));
+                binding.card.setStrokeColor(ContextCompat.getColor(context, R.color.md_theme_primary));
+                binding.card.setStrokeWidth(Math.round(2 * density));
+            } else {
+                binding.card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_background));
+                binding.card.setStrokeColor(ContextCompat.getColor(context, R.color.md_theme_outlineVariant));
+                binding.card.setStrokeWidth(Math.round(density));
+            }
+
+            binding.getRoot().setActivated(selected);
+            ViewCompat.setStateDescription(binding.getRoot(), selectionMode
+                    ? context.getString(selected ? R.string.selected : R.string.not_selected)
+                    : null);
         }
     }
 
     public interface OnItemClickListener {
         void onNoteClick(Note note);
-        void onNoteDelete(Note note);
+        void onNoteLongClick(Note note);
     }
 }

@@ -9,7 +9,6 @@ import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
@@ -22,6 +21,7 @@ import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.google.android.material.snackbar.Snackbar;
 import com.kimikevin.elapunte.R;
 import com.kimikevin.elapunte.databinding.FragmentHomeBinding;
 import com.kimikevin.elapunte.model.Note;
@@ -31,6 +31,8 @@ import com.kimikevin.elapunte.ui.common.NoteViewModel;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 import dagger.hilt.android.AndroidEntryPoint;
 
@@ -42,6 +44,7 @@ public class HomeFragment extends Fragment {
     private NoteAdapter searchAdapter;
     private RecentSearchAdapter recentSearchAdapter;
     private OnBackPressedCallback searchBackCallback;
+    private OnBackPressedCallback selectionBackCallback;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -78,6 +81,9 @@ public class HomeFragment extends Fragment {
             searchAdapter.submitList(query.isEmpty() ? new ArrayList<>() : new ArrayList<>(notes));
             binding.emptyState.setVisibility(notes.isEmpty() ? View.VISIBLE : View.GONE);
             renderSearchContent(query, notes);
+            // A selected note may have been removed elsewhere; keep only what is still shown
+            noteViewModel.retainSelection(notes);
+            updateSelectAllIcon(noteViewModel.getSelectedIds().getValue(), notes);
         });
 
         noteViewModel.getRecentSearches().observe(getViewLifecycleOwner(), recent -> {
@@ -85,6 +91,8 @@ public class HomeFragment extends Fragment {
             renderSearchContent(noteViewModel.getCurrentSearchQuery(),
                     noteViewModel.getFilteredNotes().getValue());
         });
+
+        noteViewModel.getSelectedIds().observe(getViewLifecycleOwner(), this::renderSelection);
 
         noteViewModel.getIsReverseLayout().observe(getViewLifecycleOwner(), isReverse -> {
             LinearLayoutManager manager = (LinearLayoutManager) binding.rvNotes.getLayoutManager();
@@ -113,6 +121,95 @@ public class HomeFragment extends Fragment {
 
         setupSearch();
         initRecyclerView();
+        setupSelectionMode();
+    }
+
+    private void setupSelectionMode() {
+        // Back leaves selection mode. Enabled only while notes are selected, so it
+        // doesn't get in the way of predictive back or the search screen otherwise.
+        selectionBackCallback = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                noteViewModel.clearSelection();
+            }
+        };
+        requireActivity().getOnBackPressedDispatcher()
+                .addCallback(getViewLifecycleOwner(), selectionBackCallback);
+
+        binding.btnSelectAll.setOnClickListener(v ->
+                noteViewModel.toggleSelectAll(noteAdapter.getCurrentList()));
+
+        binding.fabMoveToTrash.setOnClickListener(v -> {
+            int count = noteViewModel.moveSelectedToTrash();
+            if (count > 0) {
+                showMovedToTrashSnackbar(count);
+            }
+        });
+    }
+
+    /** Swaps the toolbar, search bar and + button for the selection header and trash button. */
+    private void renderSelection(Set<UUID> selectedIds) {
+        boolean selectionMode = selectedIds != null && !selectedIds.isEmpty();
+
+        noteAdapter.setSelectedIds(selectionMode ? selectedIds : Set.of());
+        selectionBackCallback.setEnabled(selectionMode);
+
+        binding.toolbarNotes.setVisibility(selectionMode ? View.GONE : View.VISIBLE);
+        binding.searchBarNotes.setVisibility(selectionMode ? View.GONE : View.VISIBLE);
+        binding.selectionHeader.setVisibility(selectionMode ? View.VISIBLE : View.GONE);
+
+        if (selectionMode) {
+            binding.floatingActionButton.hide();
+            binding.fabMoveToTrash.show();
+            int count = selectedIds.size();
+            binding.tvSelectedCount.setText(
+                    getResources().getQuantityString(R.plurals.selected_count, count, count));
+        } else {
+            binding.fabMoveToTrash.hide();
+            binding.floatingActionButton.show();
+        }
+        updateSelectAllIcon(selectedIds, noteAdapter.getCurrentList());
+    }
+
+    private void updateSelectAllIcon(@Nullable Set<UUID> selectedIds, List<Note> shownNotes) {
+        boolean allSelected = selectedIds != null && !shownNotes.isEmpty()
+                && selectedIds.size() >= shownNotes.size();
+        if (allSelected) {
+            for (Note note : shownNotes) {
+                if (!selectedIds.contains(note.getId())) {
+                    allSelected = false;
+                    break;
+                }
+            }
+        }
+        binding.ivSelectAll.setImageResource(
+                allSelected ? R.drawable.ic_check_circle : R.drawable.ic_circle_outline);
+    }
+
+    private void showMovedToTrashSnackbar(int count) {
+        Snackbar snackbar = Snackbar.make(binding.getRoot(),
+                        getResources().getQuantityString(R.plurals.notes_moved_to_trash, count, count),
+                        Snackbar.LENGTH_LONG)
+                .setAction(R.string.undo, v -> noteViewModel.undoMoveToTrash());
+
+        // The root isn't a CoordinatorLayout, so lift the + button above the snackbar by hand
+        snackbar.addCallback(new Snackbar.Callback() {
+            @Override
+            public void onShown(Snackbar sb) {
+                if (binding == null) return;
+                View bar = sb.getView();
+                float lift = bar.getHeight()
+                        + getResources().getDisplayMetrics().density * 8;
+                binding.floatingActionButton.animate().translationY(-lift).start();
+            }
+
+            @Override
+            public void onDismissed(Snackbar sb, int event) {
+                if (binding == null) return;
+                binding.floatingActionButton.animate().translationY(0f).start();
+            }
+        });
+        snackbar.show();
     }
 
     private void setupSearch() {
@@ -223,6 +320,11 @@ public class HomeFragment extends Fragment {
         NoteAdapter.OnItemClickListener listener = new NoteAdapter.OnItemClickListener() {
             @Override
             public void onNoteClick(Note note) {
+                // In selection mode a tap selects or unselects instead of opening the note
+                if (noteViewModel.isSelectionMode()) {
+                    noteViewModel.toggleSelection(note.getId());
+                    return;
+                }
                 // Opening a result from the search screen counts as a finished search
                 if (binding.searchScreen.getVisibility() == View.VISIBLE) {
                     noteViewModel.saveCurrentSearch();
@@ -236,13 +338,14 @@ public class HomeFragment extends Fragment {
             }
 
             @Override
-            public void onNoteDelete(Note note) {
-                noteViewModel.deleteNote(note);
-                Toast.makeText(requireContext(), "Note deleted", Toast.LENGTH_SHORT).show();
+            public void onNoteLongClick(Note note) {
+                noteViewModel.toggleSelection(note.getId());
             }
         };
         noteAdapter.setListener(listener);
         searchAdapter.setListener(listener);
+        // Selection happens on the main list only, not inside the search screen
+        searchAdapter.setSelectionEnabled(false);
 
         LinearLayoutManager layoutManager = new LinearLayoutManager(requireContext());
         binding.rvNotes.setLayoutManager(layoutManager);

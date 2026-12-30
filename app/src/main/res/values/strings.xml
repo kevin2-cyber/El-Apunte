@@ -53,4 +53,20 @@
         <item quantity="one">%d result</item>
         <item quantity="other">%d results</item>
     </plurals>
+
+    <!-- Selection mode -->
+    <string name="select_all">All</string>
+    <string name="select_all_description">Select all notes</string>
+    <string name="move_to_trash">Move to trash</string>
+    <string name="undo">Undo</string>
+    <string name="selected">Selected</string>
+    <string name="not_selected">Not selected</string>
+    <plurals name="selected_count">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <plurals name="notes_moved_to_trash">
+        <item quantity="one">%d note moved to trash</item>
+        <item quantity="other">%d notes moved to trash</item>
+    </plurals>
 </resources>
