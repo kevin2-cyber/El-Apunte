@@ -1,6 +1,9 @@
 package com.kimikevin.elapunte.ui.common;
 
 import android.content.Context;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 import android.view.animation.AnimationUtils;
@@ -17,9 +20,15 @@ import com.kimikevin.elapunte.R;
 import com.kimikevin.elapunte.databinding.NoteItemBinding;
 import com.kimikevin.elapunte.model.Note;
 
+import java.util.List;
+
 public class NoteAdapter extends ListAdapter<Note, NoteAdapter.NoteViewHolder> {
+    /** Rebind payload: only the highlighted search text changed, so skip the full bind and its animation. */
+    private static final Object PAYLOAD_HIGHLIGHT = new Object();
+
     private final Context context;
     private OnItemClickListener listener;
+    private String highlightQuery = "";
 
     // Step 1: Implement DiffUtil properly
     private static final DiffUtil.ItemCallback<Note> DIFF_CALLBACK =
@@ -63,8 +72,24 @@ public class NoteAdapter extends ListAdapter<Note, NoteAdapter.NoteViewHolder> {
         holder.bind(note);
     }
 
+    @Override
+    public void onBindViewHolder(@NonNull NoteViewHolder holder, int position, @NonNull List<Object> payloads) {
+        if (payloads.contains(PAYLOAD_HIGHLIGHT)) {
+            holder.bindText(getItem(position));
+        } else {
+            super.onBindViewHolder(holder, position, payloads);
+        }
+    }
+
     public void setListener(OnItemClickListener listener) {
         this.listener = listener;
+    }
+
+    /** Tints every match of {@code query} in titles and content (search results only). */
+    public void setHighlightQuery(@NonNull String query) {
+        if (query.equals(highlightQuery)) return;
+        highlightQuery = query;
+        notifyItemRangeChanged(0, getItemCount(), PAYLOAD_HIGHLIGHT);
     }
 
     public class NoteViewHolder extends RecyclerView.ViewHolder {
@@ -91,8 +116,7 @@ public class NoteAdapter extends ListAdapter<Note, NoteAdapter.NoteViewHolder> {
         }
 
         void bind(Note note) {
-            binding.tvCardTitle.setText(note.getTitle());
-            binding.tvCardContent.setText(note.getContent());
+            bindText(note);
             binding.tvTimeStamp.setText(note.getDisplayDate());
 
             binding.card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_background));
@@ -101,6 +125,27 @@ public class NoteAdapter extends ListAdapter<Note, NoteAdapter.NoteViewHolder> {
             binding.card.startAnimation(
                     AnimationUtils.loadAnimation(context, R.anim.anim_four)
             );
+        }
+
+        void bindText(Note note) {
+            binding.tvCardTitle.setText(highlight(note.getTitle()));
+            binding.tvCardContent.setText(highlight(note.getContent()));
+        }
+
+        private CharSequence highlight(String text) {
+            if (text == null || highlightQuery.isEmpty()) return text;
+            SpannableString spannable = null;
+            int length = highlightQuery.length();
+            int color = ContextCompat.getColor(context, R.color.md_theme_primary);
+            for (int i = 0; i + length <= text.length(); i++) {
+                if (text.regionMatches(true, i, highlightQuery, 0, length)) {
+                    if (spannable == null) spannable = new SpannableString(text);
+                    spannable.setSpan(new ForegroundColorSpan(color), i, i + length,
+                            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    i += length - 1;
+                }
+            }
+            return spannable == null ? text : spannable;
         }
 
         private void showDeleteConfirmationDialog(Note note) {

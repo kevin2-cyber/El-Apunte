@@ -40,4 +40,17 @@
     <string name="go_to_login">Already have an account? Sign in</string>
     <string name="error_field_required">This field is required</string>
     <string name="action_logout">Logout</string>
+
+    <!-- Search screen -->
+    <string name="search_hint">Search notes</string>
+    <string name="back">Back</string>
+    <string name="clear_search">Clear search</string>
+    <string name="recent_searches">Recent searches</string>
+    <string name="clear_all">Clear all</string>
+    <string name="remove_recent_search">Remove %1$s from recent searches</string>
+    <string name="no_search_results">No notes match “%1$s”</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
+    </plurals>
 </resources>

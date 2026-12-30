@@ -11,6 +11,7 @@ import androidx.lifecycle.ViewModel;
 
 import com.kimikevin.elapunte.model.Note;
 import com.kimikevin.elapunte.repository.NoteRepository;
+import com.kimikevin.elapunte.repository.SearchHistoryRepository;
 import com.kimikevin.elapunte.repository.ThemeRepository;
 
 import java.util.List;
@@ -25,7 +26,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel;
 public class NoteViewModel extends ViewModel {
     private final NoteRepository repository;
     private final ThemeRepository themeRepository;
+    private final SearchHistoryRepository searchHistoryRepository;
     private final LiveData<List<Note>> allNotes;
+    private final LiveData<List<String>> recentSearches;
 
     private final MutableLiveData<String> _searchQuery;
     private final MutableLiveData<Boolean> _isReverseLayout;
@@ -34,10 +37,13 @@ public class NoteViewModel extends ViewModel {
     private final MediatorLiveData<List<Note>> _filteredNotes = new MediatorLiveData<>();
 
     @Inject
-    public NoteViewModel(NoteRepository repository, ThemeRepository themeRepository, SavedStateHandle savedStateHandle) {
+    public NoteViewModel(NoteRepository repository, ThemeRepository themeRepository,
+                         SearchHistoryRepository searchHistoryRepository, SavedStateHandle savedStateHandle) {
         this.repository = repository;
         this.themeRepository = themeRepository;
+        this.searchHistoryRepository = searchHistoryRepository;
         allNotes = repository.getAllNotes();
+        recentSearches = LiveDataReactiveStreams.fromPublisher(searchHistoryRepository.getRecentSearches());
 
         this._searchQuery = savedStateHandle.getLiveData("search_query", "");
         this._isReverseLayout = savedStateHandle.getLiveData("is_reverse", false);
@@ -73,6 +79,25 @@ public class NoteViewModel extends ViewModel {
 
     public LiveData<List<Note>> getFilteredNotes() {
         return _filteredNotes;
+    }
+
+    // ---- Recent searches ----
+
+    public LiveData<List<String>> getRecentSearches() {
+        return recentSearches;
+    }
+
+    /** Remembers the current query as a recent search (keyboard search key, or opening a result). */
+    public void saveCurrentSearch() {
+        searchHistoryRepository.add(getCurrentSearchQuery());
+    }
+
+    public void removeRecentSearch(String query) {
+        searchHistoryRepository.remove(query);
+    }
+
+    public void clearRecentSearches() {
+        searchHistoryRepository.clear();
     }
 
     public void toggleLayoutOrder() {
