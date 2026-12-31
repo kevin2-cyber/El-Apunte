@@ -24,6 +24,18 @@ public interface NoteDao {
     @Query("UPDATE note_table SET deleted_at = :deletedAt, updated_at = :deletedAt WHERE note_id = :id")
     void softDelete(UUID id, long deletedAt);
 
+    /** Soft-deletes several notes at once (multi-select "Move to trash"). */
+    @Query("UPDATE note_table SET deleted_at = :deletedAt, updated_at = :deletedAt WHERE note_id IN (:ids)")
+    void softDeleteAll(List<UUID> ids, long deletedAt);
+
+    /**
+     * Brings back notes that were moved to the trash at {@code deletedAt} (the snackbar's Undo).
+     * Matching on deleted_at leaves alone any of these notes that were trashed at another time.
+     */
+    @Query("UPDATE note_table SET deleted_at = NULL, updated_at = :restoredAt " +
+            "WHERE note_id IN (:ids) AND deleted_at = :deletedAt")
+    void restoreAll(List<UUID> ids, long deletedAt, long restoredAt);
+
     /** Permanently removes notes that were soft-deleted before {@code cutoff} (epoch millis). */
     @Query("DELETE FROM note_table WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff")
     int purgeDeletedBefore(long cutoff);

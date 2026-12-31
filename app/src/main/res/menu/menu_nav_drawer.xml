@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/homeFragment"
+            android:icon="@drawable/ic_empty_notes"
+            android:title="Home"/>
+        <item
+            android:id="@+id/trashFragment"
+            android:icon="@drawable/delete_outline"
+            android:title="Trash"/>
+    </group>
+
+</menu>

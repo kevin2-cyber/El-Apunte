@@ -14,9 +14,11 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.kimikevin.elapunte.R;
 import com.kimikevin.elapunte.databinding.FragmentEditNoteBinding;
 import com.kimikevin.elapunte.ui.common.NoteViewModel;
+import com.kimikevin.elapunte.util.Utils;
 
 import java.util.UUID;
 
@@ -29,6 +31,7 @@ public class EditNoteFragment extends Fragment {
     private UUID noteId;
     private String originalTitle;
     private String originalContent;
+    private long updatedAt;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -41,6 +44,7 @@ public class EditNoteFragment extends Fragment {
             }
             originalTitle = args.getNoteTitle() != null ? args.getNoteTitle() : "";
             originalContent = args.getNoteContent() != null ? args.getNoteContent() : "";
+            updatedAt = args.getNoteUpdatedAt();
         } else {
             originalTitle = "";
             originalContent = "";
@@ -67,6 +71,16 @@ public class EditNoteFragment extends Fragment {
 
         binding.toolbar.setNavigationOnClickListener(v -> saveNote());
 
+        // Last edited date under the title ("Today", "Yesterday", "24 Dec", "12 Nov 2025").
+        // A new note has no date yet, so the line stays hidden.
+        String editedDate = noteId != null ? Utils.formatChatTimestamp(updatedAt) : "";
+        binding.tvEditedDate.setText(editedDate);
+        binding.tvEditedDate.setVisibility(editedDate.isEmpty() ? View.GONE : View.VISIBLE);
+
+        // Only a saved note can go to the trash.
+        binding.floatingToolbar.setVisibility(noteId != null ? View.VISIBLE : View.GONE);
+        binding.floatingToolbarDelete.setOnClickListener(v -> confirmMoveToTrash());
+
         noteViewModel.getSaveStatus().observe(getViewLifecycleOwner(), status -> {
             if (status == null) return;
 
@@ -88,6 +102,19 @@ public class EditNoteFragment extends Fragment {
                 originalContent,
                 noteId
         );
+    }
+
+    private void confirmMoveToTrash() {
+        if (noteId == null) return;
+        new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_App_EditorDialog)
+                .setTitle(R.string.move_to_trash_title)
+                .setMessage(R.string.move_to_trash_message)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.move_to_trash, (dialog, which) -> {
+                    noteViewModel.moveNoteToTrash(noteId);
+                    Navigation.findNavController(requireView()).popBackStack();
+                })
+                .show();
     }
 
     @NonNull

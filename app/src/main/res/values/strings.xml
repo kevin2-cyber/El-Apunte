@@ -40,4 +40,35 @@
     <string name="go_to_login">Already have an account? Sign in</string>
     <string name="error_field_required">This field is required</string>
     <string name="action_logout">Logout</string>
+
+    <!-- Search screen -->
+    <string name="search_hint">Search notes</string>
+    <string name="back">Back</string>
+    <string name="clear_search">Clear search</string>
+    <string name="recent_searches">Recent searches</string>
+    <string name="clear_all">Clear all</string>
+    <string name="remove_recent_search">Remove %1$s from recent searches</string>
+    <string name="no_search_results">No notes match “%1$s”</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
+    </plurals>
+
+    <!-- Selection mode -->
+    <string name="select_all">All</string>
+    <string name="select_all_description">Select all notes</string>
+    <string name="move_to_trash">Move to trash</string>
+    <string name="undo">Undo</string>
+    <string name="move_to_trash_title">Move to trash?</string>
+    <string name="move_to_trash_message">This note will be moved to the trash. You can restore it within 30 days.</string>
+    <string name="selected">Selected</string>
+    <string name="not_selected">Not selected</string>
+    <plurals name="selected_count">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <plurals name="notes_moved_to_trash">
+        <item quantity="one">%d note moved to trash</item>
+        <item quantity="other">%d notes moved to trash</item>
+    </plurals>
 </resources>
