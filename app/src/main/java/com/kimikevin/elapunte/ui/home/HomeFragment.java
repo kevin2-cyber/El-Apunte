@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -26,7 +25,6 @@ import com.kimikevin.elapunte.R;
 import com.kimikevin.elapunte.databinding.FragmentHomeBinding;
 import com.kimikevin.elapunte.model.Note;
 import com.kimikevin.elapunte.ui.common.ThemeBottomSheet;
-import com.kimikevin.elapunte.ui.common.NoteAdapter;
 import com.kimikevin.elapunte.ui.common.NoteViewModel;
 
 import java.util.ArrayList;

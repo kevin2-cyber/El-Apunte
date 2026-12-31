@@ -9,9 +9,11 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import com.kimikevin.elapunte.R;
+import com.kimikevin.elapunte.databinding.FragmentTrashBinding;
 
 
 public class TrashFragment extends Fragment {
+    private FragmentTrashBinding binding;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -21,7 +23,7 @@ public class TrashFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_trash, container, false);
+        binding = FragmentTrashBinding.inflate(inflater, container, false);
+        return binding.getRoot();
     }
 }

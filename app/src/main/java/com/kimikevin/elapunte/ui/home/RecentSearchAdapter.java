@@ -53,7 +53,7 @@ public class RecentSearchAdapter extends ListAdapter<String, RecentSearchAdapter
                 holder.itemView.getContext().getString(R.string.remove_recent_search, query));
     }
 
-    class ViewHolder extends RecyclerView.ViewHolder {
+   public class ViewHolder extends RecyclerView.ViewHolder {
         final ItemRecentSearchBinding binding;
 
         ViewHolder(ItemRecentSearchBinding binding) {

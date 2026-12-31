@@ -1,9 +1,6 @@
-package com.kimikevin.elapunte.ui.common;
+package com.kimikevin.elapunte.ui.trash;
 
 import android.content.Context;
-import android.text.SpannableString;
-import android.text.Spanned;
-import android.text.style.ForegroundColorSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,7 +15,7 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.kimikevin.elapunte.R;
-import com.kimikevin.elapunte.databinding.NoteItemBinding;
+import com.kimikevin.elapunte.databinding.ItemTrashNoteBinding;
 import com.kimikevin.elapunte.model.Note;
 
 import java.util.Collections;
@@ -26,19 +23,15 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-public class NoteAdapter extends ListAdapter<Note, NoteAdapter.NoteViewHolder> {
-    /** Rebind payloads: only the highlighted search text or the selection look changed,
-     *  so skip the full bind and its animation. */
-    private static final Object PAYLOAD_HIGHLIGHT = new Object();
+public class TrashNotesAdapter extends ListAdapter<Note, TrashNotesAdapter.TrashNoteViewHolder> {
+
     private static final Object PAYLOAD_SELECTION = new Object();
 
-    private final Context context;
+    private Context context;
     private OnItemClickListener listener;
-    private String highlightQuery = "";
     private Set<UUID> selectedIds = Collections.emptySet();
     private boolean selectionEnabled = true;
 
-    // Step 1: Implement DiffUtil properly
     private static final DiffUtil.ItemCallback<Note> DIFF_CALLBACK =
             new DiffUtil.ItemCallback<>() {
                 @Override
@@ -58,77 +51,58 @@ public class NoteAdapter extends ListAdapter<Note, NoteAdapter.NoteViewHolder> {
                 }
             };
 
-    public NoteAdapter(Context context) {
+    protected TrashNotesAdapter(Context context) {
         super(DIFF_CALLBACK);
         this.context = context;
     }
 
     @NonNull
     @Override
-    public NoteViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        NoteItemBinding binding = NoteItemBinding.inflate(
+    public TrashNoteViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        ItemTrashNoteBinding binding = ItemTrashNoteBinding.inflate(
                 LayoutInflater.from(parent.getContext()),
                 parent,
                 false
         );
-        return new NoteViewHolder(binding);
+        return new TrashNoteViewHolder(binding);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull NoteViewHolder holder, int position) {
+    public void onBindViewHolder(@NonNull TrashNoteViewHolder holder, int position) {
         Note note = getItem(position);
         holder.bind(note);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull NoteViewHolder holder, int position, @NonNull List<Object> payloads) {
-        boolean highlight = payloads.contains(PAYLOAD_HIGHLIGHT);
+    public void onBindViewHolder(@NonNull TrashNoteViewHolder holder, int position, @NonNull List<Object> payloads) {
         boolean selection = payloads.contains(PAYLOAD_SELECTION);
-        if (highlight || selection) {
+        if (selection) {
             Note note = getItem(position);
-            if (highlight) holder.bindText(note);
-            if (selection) holder.bindSelection(note);
+            holder.bindSelection(note);
         } else {
             super.onBindViewHolder(holder, position, payloads);
         }
     }
 
-    public void setListener(OnItemClickListener listener) {
-        this.listener = listener;
-    }
-
-    /** Tints every match of {@code query} in titles and content (search results only). */
-    public void setHighlightQuery(@NonNull String query) {
-        if (query.equals(highlightQuery)) return;
-        highlightQuery = query;
-        notifyItemRangeChanged(0, getItemCount(), PAYLOAD_HIGHLIGHT);
-    }
-
-    /** Whether a long press may start selection mode (off for the search results list). */
     public void setSelectionEnabled(boolean enabled) {
         this.selectionEnabled = enabled;
     }
 
-    /** Shows which notes are selected. An empty set means selection mode is off. */
     public void setSelectedIds(@NonNull Set<UUID> ids) {
         if (ids.equals(selectedIds)) return;
         selectedIds = ids;
         notifyItemRangeChanged(0, getItemCount(), PAYLOAD_SELECTION);
     }
 
-    public class NoteViewHolder extends RecyclerView.ViewHolder {
-        private final NoteItemBinding binding;
+    public void setListener(OnItemClickListener listener) {
+        this.listener = listener;
+    }
 
-        NoteViewHolder(NoteItemBinding binding) {
+    public class TrashNoteViewHolder extends RecyclerView.ViewHolder {
+        private final ItemTrashNoteBinding binding;
+        public TrashNoteViewHolder(@NonNull ItemTrashNoteBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
-
-            binding.getRoot().setOnClickListener(v -> {
-                int position = getBindingAdapterPosition();
-                if (position != RecyclerView.NO_POSITION && listener != null) {
-                    listener.onNoteClick(getItem(position));
-                }
-            });
 
             // Long press starts selection mode with this note selected
             binding.getRoot().setOnLongClickListener(v -> {
@@ -148,33 +122,16 @@ public class NoteAdapter extends ListAdapter<Note, NoteAdapter.NoteViewHolder> {
             bindSelection(note);
 
             // Add animation
-            binding.card.startAnimation(
+            binding.cardTrash.startAnimation(
                     AnimationUtils.loadAnimation(context, R.anim.anim_four)
             );
         }
 
         void bindText(Note note) {
-            binding.tvCardTitle.setText(highlight(note.getTitle()));
-            binding.tvCardContent.setText(highlight(note.getContent()));
+            binding.tvCardTitle.setText(note.getTitle());
+            binding.tvCardContent.setText(note.getContent());
         }
 
-        private CharSequence highlight(String text) {
-            if (text == null || highlightQuery.isEmpty()) return text;
-            SpannableString spannable = null;
-            int length = highlightQuery.length();
-            int color = ContextCompat.getColor(context, R.color.md_theme_primary);
-            for (int i = 0; i + length <= text.length(); i++) {
-                if (text.regionMatches(true, i, highlightQuery, 0, length)) {
-                    if (spannable == null) spannable = new SpannableString(text);
-                    spannable.setSpan(new ForegroundColorSpan(color), i, i + length,
-                            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                    i += length - 1;
-                }
-            }
-            return spannable == null ? text : spannable;
-        }
-
-        /** Selection look from the Figma note card: circle in selection mode, check plus tinted card when selected. */
         void bindSelection(Note note) {
             boolean selectionMode = !selectedIds.isEmpty();
             boolean selected = selectedIds.contains(note.getId());
@@ -184,13 +141,13 @@ public class NoteAdapter extends ListAdapter<Note, NoteAdapter.NoteViewHolder> {
             binding.ivSelect.setImageResource(selected ? R.drawable.ic_check_circle : R.drawable.ic_circle_outline);
 
             if (selected) {
-                binding.card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_primaryContainer));
-                binding.card.setStrokeColor(ContextCompat.getColor(context, R.color.md_theme_primary));
-                binding.card.setStrokeWidth(Math.round(2 * density));
+                binding.cardTrash.setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_primaryContainer));
+                binding.cardTrash.setStrokeColor(ContextCompat.getColor(context, R.color.md_theme_primary));
+                binding.cardTrash.setStrokeWidth(Math.round(2 * density));
             } else {
-                binding.card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_background));
-                binding.card.setStrokeColor(ContextCompat.getColor(context, R.color.md_theme_outlineVariant));
-                binding.card.setStrokeWidth(Math.round(density));
+                binding.cardTrash.setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_background));
+                binding.cardTrash.setStrokeColor(ContextCompat.getColor(context, R.color.md_theme_outlineVariant));
+                binding.cardTrash.setStrokeWidth(Math.round(density));
             }
 
             binding.getRoot().setActivated(selected);
@@ -201,7 +158,6 @@ public class NoteAdapter extends ListAdapter<Note, NoteAdapter.NoteViewHolder> {
     }
 
     public interface OnItemClickListener {
-        void onNoteClick(Note note);
         void onNoteLongClick(Note note);
     }
 }
