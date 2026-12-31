@@ -51,7 +51,7 @@ public class TrashNotesAdapter extends ListAdapter<Note, TrashNotesAdapter.Trash
                 }
             };
 
-    protected TrashNotesAdapter(Context context) {
+    public TrashNotesAdapter(Context context) {
         super(DIFF_CALLBACK);
         this.context = context;
     }
