@@ -9,12 +9,12 @@ import android.view.animation.AnimationUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.core.widget.ImageViewCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.color.MaterialColors;
 import com.kimikevin.elapunte.R;
 import com.kimikevin.elapunte.databinding.ItemTrashNoteBinding;
 import com.kimikevin.elapunte.model.Note;
@@ -157,10 +157,11 @@ public class TrashNotesAdapter extends ListAdapter<Note, TrashNotesAdapter.Trash
                     ? context.getString(R.string.deletes_today)
                     : context.getResources().getQuantityString(R.plurals.deletes_in_days, days, days));
 
-            int colorAttr = days <= SOON_DAYS
-                    ? androidx.appcompat.R.attr.colorError
-                    : com.google.android.material.R.attr.colorOnSurfaceVariant;
-            int color = MaterialColors.getColor(binding.getRoot(), colorAttr);
+            // The same colours themes.xml gives colorError and colorOnSurfaceVariant (with night values)
+            int colorRes = days <= SOON_DAYS
+                    ? R.color.md_theme_error
+                    : R.color.md_theme_onSurfaceVariant;
+            int color = ContextCompat.getColor(context, colorRes);
             binding.tvTimeLeft.setTextColor(color);
             ImageViewCompat.setImageTintList(binding.ivTimeLeft, ColorStateList.valueOf(color));
 
