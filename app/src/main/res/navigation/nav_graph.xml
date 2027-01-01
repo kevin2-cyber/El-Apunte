@@ -39,4 +39,10 @@
             android:defaultValue="0L" />
     </fragment>
 
+    <!-- Opened from the drawer -->
+    <fragment
+        android:id="@+id/trashFragment"
+        android:name="com.kimikevin.elapunte.ui.trash.TrashFragment"
+        tools:layout="@layout/fragment_trash" />
+
 </navigation>

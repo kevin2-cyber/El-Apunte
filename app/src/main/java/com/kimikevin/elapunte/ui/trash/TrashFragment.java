@@ -4,7 +4,9 @@ import android.os.Bundle;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.Navigation;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -27,6 +29,14 @@ public class TrashFragment extends Fragment {
                              Bundle savedInstanceState) {
         binding = FragmentTrashBinding.inflate(inflater, container, false);
         return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        // Back arrow returns to the notes list
+        binding.toolbar.setNavigationOnClickListener(v ->
+                Navigation.findNavController(v).navigateUp());
     }
 
     @Override
