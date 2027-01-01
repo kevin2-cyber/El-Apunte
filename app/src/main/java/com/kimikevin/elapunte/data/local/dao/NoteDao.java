@@ -57,4 +57,13 @@ public interface NoteDao {
 
     @Query("DELETE FROM note_table WHERE deleted_at IS NOT NULL")
     int deleteAllTrashed();
+
+    /**
+     * Puts a restored note back in the trash with its old trash time (the trash screen's Undo),
+     * so its 30 days keep counting from when it was first trashed. Leaves it alone if it is
+     * already back in the trash.
+     */
+    @Query("UPDATE note_table SET deleted_at = :deletedAt, updated_at = :updatedAt " +
+            "WHERE note_id = :id AND deleted_at IS NULL")
+    void moveBackToTrash(UUID id, long deletedAt, long updatedAt);
 }

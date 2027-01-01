@@ -15,6 +15,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.concurrent.TimeUnit;
 
 public final class Utils {
 
@@ -22,6 +23,14 @@ public final class Utils {
     public static final String BOTTOM_SHEET_TAG = "ModalBottomSheet";
     public static final String THEME_KEY = "theme_key";
     public static final String RECENT_SEARCHES_KEY = "recent_searches";
+
+    /** How long a note stays in the trash before it is deleted for good. */
+    public static final int TRASH_RETENTION_DAYS = 30;
+    public static final long TRASH_RETENTION_MILLIS = TimeUnit.DAYS.toMillis(TRASH_RETENTION_DAYS);
+
+    /** The editor leaves these on the home screen's back stack entry after moving a note to the trash. */
+    public static final String KEY_TRASHED_NOTE_ID = "trashed_note_id";
+    public static final String KEY_TRASHED_AT = "trashed_at";
 
     private static final DateTimeFormatter DAY_MONTH      = DateTimeFormatter.ofPattern("d MMM");
     private static final DateTimeFormatter DAY_MONTH_YEAR = DateTimeFormatter.ofPattern("d MMM yyyy");
@@ -53,6 +62,17 @@ public final class Utils {
             return DAY_MONTH.format(noteDate);
         }
         return DAY_MONTH_YEAR.format(noteDate);
+    }
+
+    /**
+     * Whole days left before a trashed note is deleted for good, rounded up, so a note trashed
+     * a minute ago has 30. Zero once its time is up (it goes at the next app start).
+     */
+    public static int daysLeftInTrash(long deletedAt, long now) {
+        long left = deletedAt + TRASH_RETENTION_MILLIS - now;
+        if (left <= 0L) return 0;
+        long dayMillis = TimeUnit.DAYS.toMillis(1);
+        return (int) ((left + dayMillis - 1) / dayMillis);
     }
 
 //    public static String getBackendDate(long timestamp) {

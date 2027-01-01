@@ -23,8 +23,8 @@
     <string name="delete_note_message">Are you sure want to delete this note?</string>
     <string name="yes">Yes</string>
     <string name="no">No</string>
-    <string name="trash_is_empty">Trash is Empty</string>
-    <string name="trash_subtitle">Notes you delete stay here for 30 days\nbefore they\'re removed for good</string>
+    <string name="trash_is_empty">Trash is empty</string>
+    <string name="trash_subtitle">Notes you delete stay here for 30 days before they’re removed for good.</string>
     <string name="theme">Theme</string>
 
     <string name="tagline">Your notes, everywhere</string>
@@ -80,5 +80,37 @@
     <plurals name="notes_moved_to_trash">
         <item quantity="one">%d note moved to trash</item>
         <item quantity="other">%d notes moved to trash</item>
+    </plurals>
+
+    <!-- Editor: snackbar on the notes list after moving the open note to the trash -->
+    <string name="moved_to_trash">Moved to trash</string>
+
+    <!-- Trash screen -->
+    <string name="trash_info">Notes in the trash are deleted for good after 30 days.</string>
+    <string name="trash_empty_illustration">Empty trash illustration</string>
+    <string name="restore">Restore</string>
+    <string name="delete_forever">Delete forever</string>
+    <string name="deletes_today">Deletes today</string>
+    <plurals name="deletes_in_days">
+        <item quantity="one">Deletes in %d day</item>
+        <item quantity="other">Deletes in %d days</item>
+    </plurals>
+    <plurals name="delete_forever_title">
+        <item quantity="one">Delete %d note forever?</item>
+        <item quantity="other">Delete %d notes forever?</item>
+    </plurals>
+    <plurals name="delete_forever_message">
+        <item quantity="one">This note will be deleted permanently. This can’t be undone.</item>
+        <item quantity="other">These notes will be deleted permanently. This can’t be undone.</item>
+    </plurals>
+    <string name="empty_trash">Empty trash</string>
+    <string name="empty_trash_title">Empty trash?</string>
+    <plurals name="empty_trash_message">
+        <item quantity="one">The note in the trash will be deleted permanently. This can’t be undone.</item>
+        <item quantity="other">All %d notes in the trash will be deleted permanently. This can’t be undone.</item>
+    </plurals>
+    <plurals name="notes_restored">
+        <item quantity="one">%d note restored</item>
+        <item quantity="other">%d notes restored</item>
     </plurals>
 </resources>

@@ -12,6 +12,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavBackStackEntry;
+import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -110,8 +112,15 @@ public class EditNoteFragment extends Fragment {
                 .setMessage(R.string.move_to_trash_message)
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.move_to_trash, (dialog, which) -> {
-                    editNoteViewModel.moveNoteToTrash(noteId);
-                    Navigation.findNavController(requireView()).popBackStack();
+                    long trashedAt = editNoteViewModel.moveNoteToTrash(noteId);
+                    NavController navController = Navigation.findNavController(requireView());
+                    // Tell the notes list, so it can show "Moved to trash" with Undo
+                    NavBackStackEntry previous = navController.getPreviousBackStackEntry();
+                    if (previous != null) {
+                        previous.getSavedStateHandle().set(Utils.KEY_TRASHED_AT, trashedAt);
+                        previous.getSavedStateHandle().set(Utils.KEY_TRASHED_NOTE_ID, noteId.toString());
+                    }
+                    navController.popBackStack();
                 })
                 .show();
     }

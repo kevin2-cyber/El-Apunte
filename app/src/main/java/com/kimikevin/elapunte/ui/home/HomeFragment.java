@@ -15,8 +15,10 @@ import androidx.annotation.Nullable;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.SavedStateHandle;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
+import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -26,6 +28,7 @@ import com.kimikevin.elapunte.databinding.FragmentHomeBinding;
 import com.kimikevin.elapunte.model.Note;
 import com.kimikevin.elapunte.ui.common.DrawerHost;
 import com.kimikevin.elapunte.ui.common.ThemeBottomSheet;
+import com.kimikevin.elapunte.util.Utils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -93,12 +96,30 @@ public class HomeFragment extends Fragment {
 
         homeViewModel.getSelectedIds().observe(getViewLifecycleOwner(), this::renderSelection);
 
+        observeNoteTrashedInEditor();
+
         homeViewModel.getIsReverseLayout().observe(getViewLifecycleOwner(), isReverse -> {
             LinearLayoutManager manager = (LinearLayoutManager) binding.rvNotes.getLayoutManager();
             if (manager != null) {
                 manager.setReverseLayout(isReverse);
                 manager.setStackFromEnd(isReverse);
             }
+        });
+    }
+
+    /** The editor leaves the trashed note's id here when it moves the open note to the trash. */
+    private void observeNoteTrashedInEditor() {
+        SavedStateHandle handle = NavHostFragment.findNavController(this)
+                .getBackStackEntry(R.id.homeFragment).getSavedStateHandle();
+        handle.<String>getLiveData(Utils.KEY_TRASHED_NOTE_ID).observe(getViewLifecycleOwner(), id -> {
+            if (id == null) return;
+            Long trashedAt = handle.get(Utils.KEY_TRASHED_AT);
+            // Clear rather than remove, so this LiveData keeps working for the next note
+            handle.set(Utils.KEY_TRASHED_NOTE_ID, null);
+            handle.set(Utils.KEY_TRASHED_AT, null);
+            if (trashedAt == null) return;
+            homeViewModel.rememberTrashedFromEditor(UUID.fromString(id), trashedAt);
+            showMovedToTrashSnackbar(getString(R.string.moved_to_trash));
         });
     }
 
@@ -145,7 +166,8 @@ public class HomeFragment extends Fragment {
         binding.fabMoveToTrash.setOnClickListener(v -> {
             int count = homeViewModel.moveSelectedToTrash();
             if (count > 0) {
-                showMovedToTrashSnackbar(count);
+                showMovedToTrashSnackbar(
+                        getResources().getQuantityString(R.plurals.notes_moved_to_trash, count, count));
             }
         });
     }
@@ -190,10 +212,8 @@ public class HomeFragment extends Fragment {
                 allSelected ? R.drawable.ic_check_circle : R.drawable.ic_circle_outline);
     }
 
-    private void showMovedToTrashSnackbar(int count) {
-        Snackbar snackbar = Snackbar.make(binding.getRoot(),
-                        getResources().getQuantityString(R.plurals.notes_moved_to_trash, count, count),
-                        Snackbar.LENGTH_LONG)
+    private void showMovedToTrashSnackbar(@NonNull String message) {
+        Snackbar snackbar = Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG)
                 .setAction(R.string.undo, v -> homeViewModel.undoMoveToTrash());
 
         // The root isn't a CoordinatorLayout, so lift the + button above the snackbar by hand

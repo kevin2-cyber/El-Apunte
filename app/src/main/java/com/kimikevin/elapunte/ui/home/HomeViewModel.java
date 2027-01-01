@@ -158,6 +158,12 @@ public class HomeViewModel extends ViewModel {
         return ids.size();
     }
 
+    /** Remembers a note the editor just moved to the trash, so the snackbar's Undo can bring it back. */
+    public void rememberTrashedFromEditor(@NonNull UUID id, long trashedAt) {
+        lastTrashedIds = Collections.singletonList(id);
+        lastTrashedAt = trashedAt;
+    }
+
     /** Brings back the last batch moved to the trash. */
     public void undoMoveToTrash() {
         if (lastTrashedIds.isEmpty()) return;

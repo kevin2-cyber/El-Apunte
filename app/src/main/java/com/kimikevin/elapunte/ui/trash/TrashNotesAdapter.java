@@ -1,6 +1,7 @@
 package com.kimikevin.elapunte.ui.trash;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -8,10 +9,12 @@ import android.view.animation.AnimationUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.widget.ImageViewCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.color.MaterialColors;
 import com.kimikevin.elapunte.R;
 import com.kimikevin.elapunte.databinding.ItemTrashNoteBinding;
 import com.kimikevin.elapunte.model.Note;
@@ -25,6 +28,8 @@ import java.util.UUID;
 public class TrashNotesAdapter extends ListAdapter<Note, TrashNotesAdapter.TrashNoteViewHolder> {
 
     private static final Object PAYLOAD_SELECTION = new Object();
+    /** Days left at which "Deletes in N days" turns red. */
+    private static final int SOON_DAYS = 3;
 
     private Context context;
     private OnItemClickListener listener;
@@ -103,6 +108,14 @@ public class TrashNotesAdapter extends ListAdapter<Note, TrashNotesAdapter.Trash
             super(binding.getRoot());
             this.binding = binding;
 
+            // Tap: selects or unselects in selection mode; outside it, starts selection too,
+            // since a trashed note can't be opened
+            binding.getRoot().setOnClickListener(v -> {
+                int position = getBindingAdapterPosition();
+                if (position == RecyclerView.NO_POSITION || listener == null) return;
+                listener.onNoteClick(getItem(position));
+            });
+
             // Long press starts selection mode with this note selected
             binding.getRoot().setOnLongClickListener(v -> {
                 int position = getBindingAdapterPosition();
@@ -116,7 +129,7 @@ public class TrashNotesAdapter extends ListAdapter<Note, TrashNotesAdapter.Trash
 
         void bind(Note note) {
             bindText(note);
-            binding.tvTimeStamp.setText(note.getDisplayDate());
+            bindTimeLeft(note);
 
             bindSelection(note);
 
@@ -131,6 +144,29 @@ public class TrashNotesAdapter extends ListAdapter<Note, TrashNotesAdapter.Trash
             binding.tvCardContent.setText(note.getContent());
         }
 
+        /** "Deletes in N days", in red for the last few days, and the date the note was trashed. */
+        void bindTimeLeft(Note note) {
+            Long deletedAt = note.getDeletedAt();
+            if (deletedAt == null) {
+                binding.tvTimeLeft.setText("");
+                binding.tvTimeStamp.setText(note.getDisplayDate());
+                return;
+            }
+            int days = Utils.daysLeftInTrash(deletedAt, System.currentTimeMillis());
+            binding.tvTimeLeft.setText(days <= 0
+                    ? context.getString(R.string.deletes_today)
+                    : context.getResources().getQuantityString(R.plurals.deletes_in_days, days, days));
+
+            int colorAttr = days <= SOON_DAYS
+                    ? com.google.android.material.R.attr.colorError
+                    : com.google.android.material.R.attr.colorOnSurfaceVariant;
+            int color = MaterialColors.getColor(binding.getRoot(), colorAttr);
+            binding.tvTimeLeft.setTextColor(color);
+            ImageViewCompat.setImageTintList(binding.ivTimeLeft, ColorStateList.valueOf(color));
+
+            binding.tvTimeStamp.setText(Utils.formatChatTimestamp(deletedAt));
+        }
+
         void bindSelection(Note note) {
             boolean selectionMode = !selectedIds.isEmpty();
             boolean selected = selectedIds.contains(note.getId());
@@ -139,6 +175,8 @@ public class TrashNotesAdapter extends ListAdapter<Note, TrashNotesAdapter.Trash
     }
 
     public interface OnItemClickListener {
+        void onNoteClick(Note note);
+
         void onNoteLongClick(Note note);
     }
 }
