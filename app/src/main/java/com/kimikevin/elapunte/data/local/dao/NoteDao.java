@@ -42,4 +42,19 @@ public interface NoteDao {
 
     @Query("SELECT * FROM note_table WHERE deleted_at IS NULL ORDER BY updated_at DESC")
     LiveData<List<Note>> getAllNotes();
+
+    @Query("SELECT * FROM note_table WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC")
+    LiveData<List<Note>> getTrashedNotes();
+
+    /** Restore from the trash screen: brings notes back whenever they were trashed. */
+    @Query("UPDATE note_table SET deleted_at = NULL, updated_at = :restoredAt " +
+            "WHERE note_id IN (:ids) AND deleted_at IS NOT NULL")
+    void restoreFromTrash(List<UUID> ids, long restoredAt);
+
+    /** Deletes the given notes for good, but only ones that are in the trash. */
+    @Query("DELETE FROM note_table WHERE note_id IN (:ids) AND deleted_at IS NOT NULL")
+    int deleteTrashed(List<UUID> ids);
+
+    @Query("DELETE FROM note_table WHERE deleted_at IS NOT NULL")
+    int deleteAllTrashed();
 }

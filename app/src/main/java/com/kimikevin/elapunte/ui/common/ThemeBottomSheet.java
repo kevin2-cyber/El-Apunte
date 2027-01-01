@@ -19,7 +19,7 @@ import dagger.hilt.android.AndroidEntryPoint;
 @AndroidEntryPoint
 public class ThemeBottomSheet extends BottomSheetDialogFragment {
     ThemeBottomSheetLayoutBinding binding;
-    NoteViewModel noteViewModel;
+    ThemeViewModel themeViewModel;
 
     @Nullable
     @Override
@@ -37,9 +37,9 @@ public class ThemeBottomSheet extends BottomSheetDialogFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        noteViewModel = new ViewModelProvider(requireActivity()).get(NoteViewModel.class);
+        themeViewModel = new ViewModelProvider(this).get(ThemeViewModel.class);
 
-        noteViewModel.getThemeMode().observe(getViewLifecycleOwner(), savedMode -> {
+        themeViewModel.getThemeMode().observe(getViewLifecycleOwner(), savedMode -> {
             if (savedMode != null) {
                 // Temporarily remove listener to prevent loop when setting initial state
                 binding.radioGroup.setOnCheckedChangeListener(null);
@@ -55,7 +55,7 @@ public class ThemeBottomSheet extends BottomSheetDialogFragment {
                         selectedMode = AppCompatDelegate.MODE_NIGHT_YES;
                     }
 
-                    noteViewModel.setThemeMode(selectedMode);
+                    themeViewModel.setThemeMode(selectedMode);
                     dismiss();
                 });
             }

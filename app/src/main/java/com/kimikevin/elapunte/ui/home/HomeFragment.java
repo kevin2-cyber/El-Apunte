@@ -25,7 +25,6 @@ import com.kimikevin.elapunte.R;
 import com.kimikevin.elapunte.databinding.FragmentHomeBinding;
 import com.kimikevin.elapunte.model.Note;
 import com.kimikevin.elapunte.ui.common.ThemeBottomSheet;
-import com.kimikevin.elapunte.ui.common.NoteViewModel;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,7 +36,7 @@ import dagger.hilt.android.AndroidEntryPoint;
 @AndroidEntryPoint
 public class HomeFragment extends Fragment {
     private FragmentHomeBinding binding;
-    private NoteViewModel noteViewModel;
+    private HomeViewModel homeViewModel;
     private NoteAdapter noteAdapter;
     private NoteAdapter searchAdapter;
     private RecentSearchAdapter recentSearchAdapter;
@@ -64,35 +63,36 @@ public class HomeFragment extends Fragment {
     }
 
     private void setupViewModel() {
-        noteViewModel = new ViewModelProvider(requireActivity()).get(NoteViewModel.class);
+        homeViewModel = new ViewModelProvider(this).get(HomeViewModel.class);
 
-        // The view model outlives this view, so put a kept query back on the bar
-        String savedQuery = noteViewModel.getCurrentSearchQuery();
+        // The view model outlives this view (the fragment stays on the back stack while a
+        // note is open), so put a kept query back on the bar
+        String savedQuery = homeViewModel.getCurrentSearchQuery();
         if (!savedQuery.isEmpty()) {
             binding.etSearch.setText(savedQuery);
             binding.searchBarNotes.setText(savedQuery);
         }
-        noteViewModel.getFilteredNotes().observe(getViewLifecycleOwner(), notes -> {
+        homeViewModel.getFilteredNotes().observe(getViewLifecycleOwner(), notes -> {
             noteAdapter.submitList(new ArrayList<>(notes));
-            String query = noteViewModel.getCurrentSearchQuery();
+            String query = homeViewModel.getCurrentSearchQuery();
             searchAdapter.setHighlightQuery(query);
             searchAdapter.submitList(query.isEmpty() ? new ArrayList<>() : new ArrayList<>(notes));
             binding.emptyState.setVisibility(notes.isEmpty() ? View.VISIBLE : View.GONE);
             renderSearchContent(query, notes);
             // A selected note may have been removed elsewhere; keep only what is still shown
-            noteViewModel.retainSelection(notes);
-            updateSelectAllIcon(noteViewModel.getSelectedIds().getValue(), notes);
+            homeViewModel.retainSelection(notes);
+            updateSelectAllIcon(homeViewModel.getSelectedIds().getValue(), notes);
         });
 
-        noteViewModel.getRecentSearches().observe(getViewLifecycleOwner(), recent -> {
+        homeViewModel.getRecentSearches().observe(getViewLifecycleOwner(), recent -> {
             recentSearchAdapter.submitList(recent);
-            renderSearchContent(noteViewModel.getCurrentSearchQuery(),
-                    noteViewModel.getFilteredNotes().getValue());
+            renderSearchContent(homeViewModel.getCurrentSearchQuery(),
+                    homeViewModel.getFilteredNotes().getValue());
         });
 
-        noteViewModel.getSelectedIds().observe(getViewLifecycleOwner(), this::renderSelection);
+        homeViewModel.getSelectedIds().observe(getViewLifecycleOwner(), this::renderSelection);
 
-        noteViewModel.getIsReverseLayout().observe(getViewLifecycleOwner(), isReverse -> {
+        homeViewModel.getIsReverseLayout().observe(getViewLifecycleOwner(), isReverse -> {
             LinearLayoutManager manager = (LinearLayoutManager) binding.rvNotes.getLayoutManager();
             if (manager != null) {
                 manager.setReverseLayout(isReverse);
@@ -105,7 +105,7 @@ public class HomeFragment extends Fragment {
         binding.toolbarNotes.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
             if (id == R.id.action_filter) {
-                noteViewModel.toggleLayoutOrder();
+                homeViewModel.toggleLayoutOrder();
             } else if (id == R.id.action_theme) {
                 ThemeBottomSheet themeBottomSheet = new ThemeBottomSheet();
                 themeBottomSheet.show(getParentFragmentManager(), BOTTOM_SHEET_TAG);
@@ -128,17 +128,17 @@ public class HomeFragment extends Fragment {
         selectionBackCallback = new OnBackPressedCallback(false) {
             @Override
             public void handleOnBackPressed() {
-                noteViewModel.clearSelection();
+                homeViewModel.clearSelection();
             }
         };
         requireActivity().getOnBackPressedDispatcher()
                 .addCallback(getViewLifecycleOwner(), selectionBackCallback);
 
         binding.btnSelectAll.setOnClickListener(v ->
-                noteViewModel.toggleSelectAll(noteAdapter.getCurrentList()));
+                homeViewModel.toggleSelectAll(noteAdapter.getCurrentList()));
 
         binding.fabMoveToTrash.setOnClickListener(v -> {
-            int count = noteViewModel.moveSelectedToTrash();
+            int count = homeViewModel.moveSelectedToTrash();
             if (count > 0) {
                 showMovedToTrashSnackbar(count);
             }
@@ -188,7 +188,7 @@ public class HomeFragment extends Fragment {
         Snackbar snackbar = Snackbar.make(binding.getRoot(),
                         getResources().getQuantityString(R.plurals.notes_moved_to_trash, count, count),
                         Snackbar.LENGTH_LONG)
-                .setAction(R.string.undo, v -> noteViewModel.undoMoveToTrash());
+                .setAction(R.string.undo, v -> homeViewModel.undoMoveToTrash());
 
         // The root isn't a CoordinatorLayout, so lift the + button above the snackbar by hand
         snackbar.addCallback(new Snackbar.Callback() {
@@ -230,13 +230,13 @@ public class HomeFragment extends Fragment {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 binding.btnClearSearch.setVisibility(s.length() > 0 ? View.VISIBLE : View.GONE);
-                noteViewModel.setSearchQuery(s.toString());
+                homeViewModel.setSearchQuery(s.toString());
             }
         });
 
         // Keyboard search key: remember the query and drop the keyboard; results stay on screen
         binding.etSearch.setOnEditorActionListener((v, actionId, event) -> {
-            noteViewModel.saveCurrentSearch();
+            homeViewModel.saveCurrentSearch();
             hideKeyboard();
             return true;
         });
@@ -246,17 +246,17 @@ public class HomeFragment extends Fragment {
             public void onRecentSearchClick(String query) {
                 binding.etSearch.setText(query);
                 binding.etSearch.setSelection(query.length());
-                noteViewModel.saveCurrentSearch();
+                homeViewModel.saveCurrentSearch();
             }
 
             @Override
             public void onRecentSearchRemove(String query) {
-                noteViewModel.removeRecentSearch(query);
+                homeViewModel.removeRecentSearch(query);
             }
         });
         binding.rvRecentSearches.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.rvRecentSearches.setAdapter(recentSearchAdapter);
-        binding.btnClearRecent.setOnClickListener(v -> noteViewModel.clearRecentSearches());
+        binding.btnClearRecent.setOnClickListener(v -> homeViewModel.clearRecentSearches());
 
         // Back closes the search screen. Enabled only while it is open.
         searchBackCallback = new OnBackPressedCallback(false) {
@@ -282,7 +282,7 @@ public class HomeFragment extends Fragment {
         binding.searchScreen.setVisibility(View.GONE);
         searchBackCallback.setEnabled(false);
         // Show the active query on the bar so a filtered list never looks empty
-        binding.searchBarNotes.setText(noteViewModel.getCurrentSearchQuery());
+        binding.searchBarNotes.setText(homeViewModel.getCurrentSearchQuery());
     }
 
     private void hideKeyboard() {
@@ -298,7 +298,7 @@ public class HomeFragment extends Fragment {
         if (binding == null) return;
         boolean hasQuery = !query.isEmpty();
         int count = matches == null ? 0 : matches.size();
-        List<String> recent = noteViewModel.getRecentSearches().getValue();
+        List<String> recent = homeViewModel.getRecentSearches().getValue();
 
         binding.recentSearches.setVisibility(
                 !hasQuery && recent != null && !recent.isEmpty() ? View.VISIBLE : View.GONE);
@@ -319,13 +319,13 @@ public class HomeFragment extends Fragment {
             @Override
             public void onNoteClick(Note note) {
                 // In selection mode a tap selects or unselects instead of opening the note
-                if (noteViewModel.isSelectionMode()) {
-                    noteViewModel.toggleSelection(note.getId());
+                if (homeViewModel.isSelectionMode()) {
+                    homeViewModel.toggleSelection(note.getId());
                     return;
                 }
                 // Opening a result from the search screen counts as a finished search
                 if (binding.searchScreen.getVisibility() == View.VISIBLE) {
-                    noteViewModel.saveCurrentSearch();
+                    homeViewModel.saveCurrentSearch();
                 }
                 HomeFragmentDirections.ActionNoteListFragmentToEditNoteFragment action =
                         HomeFragmentDirections.actionNoteListFragmentToEditNoteFragment();
@@ -338,7 +338,7 @@ public class HomeFragment extends Fragment {
 
             @Override
             public void onNoteLongClick(Note note) {
-                noteViewModel.toggleSelection(note.getId());
+                homeViewModel.toggleSelection(note.getId());
             }
         };
         noteAdapter.setListener(listener);
