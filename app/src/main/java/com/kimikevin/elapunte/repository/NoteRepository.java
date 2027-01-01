@@ -6,12 +6,15 @@ import com.kimikevin.elapunte.data.local.dao.NoteDao;
 import com.kimikevin.elapunte.model.Note;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+
+import com.kimikevin.elapunte.util.Utils;
 
 import timber.log.Timber;
 
@@ -95,6 +98,33 @@ public class NoteRepository {
             long now = System.currentTimeMillis();
             Timber.tag("NoteRepository").d("Restoring %d notes from the trash at %s", ids.size(), now);
             noteDao.restoreFromTrash(ids, now);
+        });
+    }
+
+    /**
+     * Undoes {@link #restoreFromTrash(List)}: each note goes back in the trash with the
+     * trash time it had before, given as note id to deleted_at.
+     */
+    public void moveBackToTrash(Map<UUID, Long> deletedAtById) {
+        executor.execute(() -> {
+            long now = System.currentTimeMillis();
+            Timber.tag("NoteRepository").d("Moving %d restored notes back to the trash", deletedAtById.size());
+            for (Map.Entry<UUID, Long> entry : deletedAtById.entrySet()) {
+                noteDao.moveBackToTrash(entry.getKey(), entry.getValue(), now);
+            }
+        });
+    }
+
+    /**
+     * Deletes for good every note that has been in the trash for {@link Utils#TRASH_RETENTION_DAYS}
+     * days or more. Runs once each time the app starts.
+     */
+    public void purgeExpiredTrash() {
+        executor.execute(() -> {
+            long cutoff = System.currentTimeMillis() - Utils.TRASH_RETENTION_MILLIS;
+            int count = noteDao.purgeDeletedBefore(cutoff);
+            Timber.tag("NoteRepository").d("Purged %d notes older than %d days from the trash",
+                    count, Utils.TRASH_RETENTION_DAYS);
         });
     }
 

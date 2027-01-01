@@ -9,7 +9,10 @@ import com.kimikevin.elapunte.repository.NoteRepository;
 import com.kimikevin.elapunte.ui.common.SelectionState;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -23,6 +26,8 @@ public class TrashViewModel extends ViewModel {
     private final NoteRepository repository;
     private final LiveData<List<Note>> trashedNotes;
     private final SelectionState selection = new SelectionState();
+    // Last batch restored, with each note's old trash time, so the snackbar's Undo can put it back
+    private Map<UUID, Long> lastRestored = Collections.emptyMap();
 
     @Inject
     public TrashViewModel(NoteRepository repository) {
@@ -45,6 +50,21 @@ public class TrashViewModel extends ViewModel {
         return selection.isActive();
     }
 
+    public int getSelectedCount() {
+        return selection.current().size();
+    }
+
+    /** True when every note in the trash is selected, so deleting them empties the trash. */
+    public boolean isEverythingSelected() {
+        List<Note> notes = trashedNotes.getValue();
+        if (notes == null || notes.isEmpty()) return false;
+        Set<UUID> selected = selection.current();
+        for (Note note : notes) {
+            if (!selected.contains(note.getId())) return false;
+        }
+        return true;
+    }
+
     public void toggleSelection(@NonNull UUID id) {
         selection.toggle(id);
     }
@@ -63,13 +83,38 @@ public class TrashViewModel extends ViewModel {
 
     // ---- Actions ----
 
-    /** Puts the selected notes back on the home list and ends selection mode. */
+    /**
+     * Puts the selected notes back on the home list and ends selection mode.
+     *
+     * @return how many notes were restored.
+     */
     public int restoreSelected() {
-        List<UUID> ids = new ArrayList<>(selection.current());
-        if (ids.isEmpty()) return 0;
-        repository.restoreFromTrash(ids);
+        Set<UUID> selected = selection.current();
+        if (selected.isEmpty()) return 0;
+
+        // Remember when each note was trashed, for Undo
+        Map<UUID, Long> restored = new LinkedHashMap<>();
+        List<Note> notes = trashedNotes.getValue();
+        if (notes != null) {
+            for (Note note : notes) {
+                Long deletedAt = note.getDeletedAt();
+                if (deletedAt != null && selected.contains(note.getId())) {
+                    restored.put(note.getId(), deletedAt);
+                }
+            }
+        }
+
+        repository.restoreFromTrash(new ArrayList<>(selected));
+        lastRestored = restored;
         selection.clear();
-        return ids.size();
+        return selected.size();
+    }
+
+    /** Puts the last restored batch back in the trash, keeping each note's old trash time. */
+    public void undoRestore() {
+        if (lastRestored.isEmpty()) return;
+        repository.moveBackToTrash(lastRestored);
+        lastRestored = Collections.emptyMap();
     }
 
     /** Deletes the selected notes for good. Ask the user first: this can't be undone. */
