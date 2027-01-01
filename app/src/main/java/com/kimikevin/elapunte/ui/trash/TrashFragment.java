@@ -190,7 +190,7 @@ public class TrashFragment extends Fragment {
                 .setPositiveButton(confirmLabel, (d, which) -> onConfirm.run())
                 .show();
         dialog.getButton(DialogInterface.BUTTON_POSITIVE).setTextColor(
-                MaterialColors.getColor(binding.getRoot(), com.google.android.material.R.attr.colorError));
+                MaterialColors.getColor(binding.getRoot(), androidx.appcompat.R.attr.colorError));
     }
 
     private void showRestoredSnackbar(int count) {

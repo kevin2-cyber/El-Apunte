@@ -158,7 +158,7 @@ public class TrashNotesAdapter extends ListAdapter<Note, TrashNotesAdapter.Trash
                     : context.getResources().getQuantityString(R.plurals.deletes_in_days, days, days));
 
             int colorAttr = days <= SOON_DAYS
-                    ? com.google.android.material.R.attr.colorError
+                    ? androidx.appcompat.R.attr.colorError
                     : com.google.android.material.R.attr.colorOnSurfaceVariant;
             int color = MaterialColors.getColor(binding.getRoot(), colorAttr);
             binding.tvTimeLeft.setTextColor(color);
