@@ -68,8 +68,12 @@ public class EditNoteViewModel extends ViewModel {
         _saveStatus.setValue(null);
     }
 
-    /** Moves the open note to the trash. */
-    public void moveNoteToTrash(@NonNull UUID noteId) {
-        repository.deleteNotes(Collections.singletonList(noteId));
+    /**
+     * Moves the open note to the trash.
+     *
+     * @return the time it was trashed, which the notes list needs for the snackbar's Undo.
+     */
+    public long moveNoteToTrash(@NonNull UUID noteId) {
+        return repository.deleteNotes(Collections.singletonList(noteId));
     }
 }
