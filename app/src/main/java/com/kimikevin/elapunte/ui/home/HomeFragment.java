@@ -24,6 +24,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.kimikevin.elapunte.R;
 import com.kimikevin.elapunte.databinding.FragmentHomeBinding;
 import com.kimikevin.elapunte.model.Note;
+import com.kimikevin.elapunte.ui.common.DrawerHost;
 import com.kimikevin.elapunte.ui.common.ThemeBottomSheet;
 
 import java.util.ArrayList;
@@ -102,6 +103,10 @@ public class HomeFragment extends Fragment {
     }
 
     private void setupUI() {
+        binding.toolbarNotes.setNavigationOnClickListener(v -> {
+            DrawerHost host = drawerHost();
+            if (host != null) host.openDrawer();
+        });
         binding.toolbarNotes.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
             if (id == R.id.action_filter) {
@@ -155,6 +160,7 @@ public class HomeFragment extends Fragment {
         binding.toolbarNotes.setVisibility(selectionMode ? View.GONE : View.VISIBLE);
         binding.searchBarNotes.setVisibility(selectionMode ? View.GONE : View.VISIBLE);
         binding.selectionHeader.setVisibility(selectionMode ? View.VISIBLE : View.GONE);
+        updateDrawerSwipe();
 
         if (selectionMode) {
             binding.floatingActionButton.hide();
@@ -272,6 +278,7 @@ public class HomeFragment extends Fragment {
     private void openSearch() {
         binding.searchScreen.setVisibility(View.VISIBLE);
         searchBackCallback.setEnabled(true);
+        updateDrawerSwipe();
         binding.etSearch.requestFocus();
         WindowCompat.getInsetsController(requireActivity().getWindow(), binding.etSearch)
                 .show(WindowInsetsCompat.Type.ime());
@@ -281,8 +288,23 @@ public class HomeFragment extends Fragment {
         hideKeyboard();
         binding.searchScreen.setVisibility(View.GONE);
         searchBackCallback.setEnabled(false);
+        updateDrawerSwipe();
         // Show the active query on the bar so a filtered list never looks empty
         binding.searchBarNotes.setText(homeViewModel.getCurrentSearchQuery());
+    }
+
+    /** The drawer can be swiped open only on the plain notes list, not over search or selection. */
+    private void updateDrawerSwipe() {
+        DrawerHost host = drawerHost();
+        if (host == null || binding == null) return;
+        boolean searchOpen = binding.searchScreen.getVisibility() == View.VISIBLE;
+        boolean selecting = binding.selectionHeader.getVisibility() == View.VISIBLE;
+        host.setDrawerSwipeEnabled(!searchOpen && !selecting);
+    }
+
+    @Nullable
+    private DrawerHost drawerHost() {
+        return getActivity() instanceof DrawerHost ? (DrawerHost) getActivity() : null;
     }
 
     private void hideKeyboard() {
