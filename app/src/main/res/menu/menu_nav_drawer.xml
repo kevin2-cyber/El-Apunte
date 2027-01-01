@@ -1,14 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <!-- Item ids match the nav graph destinations they open -->
     <group android:checkableBehavior="single">
         <item
             android:id="@+id/homeFragment"
-            android:icon="@drawable/ic_empty_notes"
-            android:title="Home"/>
+            android:checked="true"
+            android:icon="@drawable/ic_notes"
+            android:title="@string/nav_all_notes"
+            app:actionLayout="@layout/nav_drawer_count" />
         <item
             android:id="@+id/trashFragment"
-            android:icon="@drawable/delete_outline"
-            android:title="Trash"/>
+            android:icon="@drawable/baseline_delete_outline_24"
+            android:title="@string/nav_trash"
+            app:actionLayout="@layout/nav_drawer_count" />
     </group>
-
 </menu>

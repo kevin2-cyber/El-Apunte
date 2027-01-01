@@ -22,6 +22,9 @@
             android:layout_height="?attr/actionBarSize"
             app:title="@string/app_name"
             app:menu="@menu/menu_home_toolbar"
+            app:navigationIcon="@drawable/ic_menu"
+            app:navigationIconTint="?attr/colorOnSurfaceVariant"
+            app:navigationContentDescription="@string/open_drawer"
             app:titleTextAppearance="@style/TextAppearance.Material3.HeadlineSmall"/>
 
         <com.google.android.material.search.SearchBar

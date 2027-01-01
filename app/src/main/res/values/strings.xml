@@ -67,6 +67,16 @@
         <item quantity="one">%d selected</item>
         <item quantity="other">%d selected</item>
     </plurals>
+    <!-- Navigation drawer -->
+    <string name="open_drawer">Open menu</string>
+    <string name="nav_all_notes">All notes</string>
+    <string name="nav_trash">Trash</string>
+    <string name="sign_in_prompt">Sign in to back up your notes</string>
+    <string name="sign_in_coming_soon">Sign in is coming in a later update</string>
+    <string name="log_out">Log out</string>
+    <string name="log_out_title">Log out?</string>
+    <string name="log_out_message">Your notes will stay on this device. Sign in again anytime to back them up.</string>
+
     <plurals name="notes_moved_to_trash">
         <item quantity="one">%d note moved to trash</item>
         <item quantity="other">%d notes moved to trash</item>
