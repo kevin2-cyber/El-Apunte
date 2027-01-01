@@ -1,5 +1,16 @@
 package com.kimikevin.elapunte.util;
 
+import android.content.Context;
+import android.view.View;
+import android.widget.ImageView;
+
+import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
+
+import com.google.android.material.card.MaterialCardView;
+import com.kimikevin.elapunte.R;
+
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -47,4 +58,32 @@ public final class Utils {
 //    public static String getBackendDate(long timestamp) {
 //        return BACKEND.format(Instant.ofEpochMilli(timestamp).atZone(ZoneId.systemDefault()));
 //    }
+
+    /**
+     * Selection look for a note card (home and trash lists): the circle shows in selection
+     * mode, and a selected card gets a check, a tinted fill and a thicker outline.
+     */
+    public static void bindCardSelection(@NonNull MaterialCardView card, @NonNull ImageView selectIcon,
+                                         boolean selectionMode, boolean selected) {
+        Context context = card.getContext();
+        float density = context.getResources().getDisplayMetrics().density;
+
+        selectIcon.setVisibility(selectionMode ? View.VISIBLE : View.GONE);
+        selectIcon.setImageResource(selected ? R.drawable.ic_check_circle : R.drawable.ic_circle_outline);
+
+        if (selected) {
+            card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_primaryContainer));
+            card.setStrokeColor(ContextCompat.getColor(context, R.color.md_theme_primary));
+            card.setStrokeWidth(Math.round(2 * density));
+        } else {
+            card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_background));
+            card.setStrokeColor(ContextCompat.getColor(context, R.color.md_theme_outlineVariant));
+            card.setStrokeWidth(Math.round(density));
+        }
+
+        card.setActivated(selected);
+        ViewCompat.setStateDescription(card, selectionMode
+                ? context.getString(selected ? R.string.selected : R.string.not_selected)
+                : null);
+    }
 }

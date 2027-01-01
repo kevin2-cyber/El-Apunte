@@ -17,7 +17,6 @@ import androidx.navigation.Navigation;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.kimikevin.elapunte.R;
 import com.kimikevin.elapunte.databinding.FragmentEditNoteBinding;
-import com.kimikevin.elapunte.ui.common.NoteViewModel;
 import com.kimikevin.elapunte.util.Utils;
 
 import java.util.UUID;
@@ -27,7 +26,7 @@ import dagger.hilt.android.AndroidEntryPoint;
 @AndroidEntryPoint
 public class EditNoteFragment extends Fragment {
     private FragmentEditNoteBinding binding;
-    private NoteViewModel noteViewModel;
+    private EditNoteViewModel editNoteViewModel;
     private UUID noteId;
     private String originalTitle;
     private String originalContent;
@@ -61,7 +60,7 @@ public class EditNoteFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        noteViewModel = new ViewModelProvider(requireActivity()).get(NoteViewModel.class);
+        editNoteViewModel = new ViewModelProvider(this).get(EditNoteViewModel.class);
 
         // Only pre-fill on first creation; EditTexts restore their own text after config changes.
         if (savedInstanceState == null) {
@@ -81,7 +80,7 @@ public class EditNoteFragment extends Fragment {
         binding.floatingToolbar.setVisibility(noteId != null ? View.VISIBLE : View.GONE);
         binding.floatingToolbarDelete.setOnClickListener(v -> confirmMoveToTrash());
 
-        noteViewModel.getSaveStatus().observe(getViewLifecycleOwner(), status -> {
+        editNoteViewModel.getSaveStatus().observe(getViewLifecycleOwner(), status -> {
             if (status == null) return;
 
             switch (status) {
@@ -90,12 +89,12 @@ public class EditNoteFragment extends Fragment {
                 case SUCCESS -> Navigation.findNavController(requireView()).popBackStack();
             }
 
-            noteViewModel.resetSaveStatus();
+            editNoteViewModel.resetSaveStatus();
         });
     }
 
     private void saveNote() {
-        noteViewModel.saveNote(
+        editNoteViewModel.saveNote(
                 textOf(binding.etTitle),
                 textOf(binding.etContent),
                 originalTitle,
@@ -111,7 +110,7 @@ public class EditNoteFragment extends Fragment {
                 .setMessage(R.string.move_to_trash_message)
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.move_to_trash, (dialog, which) -> {
-                    noteViewModel.moveNoteToTrash(noteId);
+                    editNoteViewModel.moveNoteToTrash(noteId);
                     Navigation.findNavController(requireView()).popBackStack();
                 })
                 .show();

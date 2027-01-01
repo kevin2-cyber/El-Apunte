@@ -12,7 +12,6 @@ import android.view.animation.AnimationUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
-import androidx.core.view.ViewCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -20,6 +19,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.kimikevin.elapunte.R;
 import com.kimikevin.elapunte.databinding.ItemNoteBinding;
 import com.kimikevin.elapunte.model.Note;
+import com.kimikevin.elapunte.util.Utils;
 
 import java.util.Collections;
 import java.util.List;
@@ -178,25 +178,7 @@ public class NoteAdapter extends ListAdapter<Note, NoteAdapter.NoteViewHolder> {
         void bindSelection(Note note) {
             boolean selectionMode = !selectedIds.isEmpty();
             boolean selected = selectedIds.contains(note.getId());
-            float density = context.getResources().getDisplayMetrics().density;
-
-            binding.ivSelect.setVisibility(selectionMode ? View.VISIBLE : View.GONE);
-            binding.ivSelect.setImageResource(selected ? R.drawable.ic_check_circle : R.drawable.ic_circle_outline);
-
-            if (selected) {
-                binding.cardHome.setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_primaryContainer));
-                binding.cardHome.setStrokeColor(ContextCompat.getColor(context, R.color.md_theme_primary));
-                binding.cardHome.setStrokeWidth(Math.round(2 * density));
-            } else {
-                binding.cardHome.setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_background));
-                binding.cardHome.setStrokeColor(ContextCompat.getColor(context, R.color.md_theme_outlineVariant));
-                binding.cardHome.setStrokeWidth(Math.round(density));
-            }
-
-            binding.getRoot().setActivated(selected);
-            ViewCompat.setStateDescription(binding.getRoot(), selectionMode
-                    ? context.getString(selected ? R.string.selected : R.string.not_selected)
-                    : null);
+            Utils.bindCardSelection(binding.cardHome, binding.ivSelect, selectionMode, selected);
         }
     }
 
